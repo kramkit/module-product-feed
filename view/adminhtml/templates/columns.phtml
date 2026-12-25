@@ -1,0 +1,50 @@
+<?php
+/** @var \KramKit\ProductFeed\Block\Adminhtml\Dashboard $block */
+/** @var \Closure $e */
+/** @var \Closure $a */
+$columnLabels = [];
+$columnBuilder = $block->getChildBlock('builder') ?: $block;
+foreach (\KramKit\ProductFeed\Model\Channel\Layout::availableFields() as $columnField) {
+    $columnLabels[$columnField] = $columnBuilder->fieldLabel($columnField);
+}
+$columnPresets = array_map(static fn(array $preset): array => [
+    'required' => $preset['required'],
+    'aliases' => array_filter(
+        $preset['fields'],
+        static fn(string $name, string $source): bool => $name !== $source,
+        ARRAY_FILTER_USE_BOTH
+    ),
+], \KramKit\ProductFeed\Model\Channel\Presets::all());
+$columnConfig = json_encode(['KramKit_ProductFeed/js/columns' => [
+    'fields' => $columnLabels,
+    'presets' => $columnPresets,
+]], JSON_THROW_ON_ERROR | JSON_INVALID_UTF8_SUBSTITUTE);
+?>
+<details class="kkfeed-section kkbuilder" data-mage-init="<?= $a($columnConfig) ?>" hidden>
+    <summary><?= $e(__('Import output column headers')) ?></summary>
+    <p class="kkfeed-hint" id="kkfeed-columns-help">
+        <?= $e(__('Paste the header row, then review which feed field belongs in each output column. Applying the columns replaces the current output field list in this draft.')) ?>
+    </p>
+    <div class="kkfeed-grid">
+        <div class="kkfeed-field">
+            <label for="kkfeed-columns-format"><?= $e(__('Header format')) ?></label>
+            <select id="kkfeed-columns-format" data-role="header-format">
+                <option value="csv"><?= $e(__('CSV (comma-separated)')) ?></option>
+                <option value="semicolon"><?= $e(__('Semicolon (also sets the CSV separator)')) ?></option>
+                <option value="pipe"><?= $e(__('Pipe (also sets the CSV separator)')) ?></option>
+                <option value="tsv"><?= $e(__('TSV (tab-separated)')) ?></option>
+            </select>
+        </div>
+        <div class="kkfeed-field">
+            <label for="kkfeed-columns-header"><?= $e(__('Header row')) ?></label>
+            <textarea id="kkfeed-columns-header" data-role="header-row" rows="2" maxlength="20000"
+                      aria-describedby="kkfeed-columns-help" spellcheck="false"></textarea>
+        </div>
+    </div>
+    <div class="kkbuilder-actions">
+        <button type="button" class="kkbuilder-button" data-role="review-columns"><?= $e(__('Review columns')) ?></button>
+        <button type="button" class="kkbuilder-button" data-role="apply-columns" disabled><?= $e(__('Apply to draft')) ?></button>
+    </div>
+    <p class="kkfeed-hint" data-role="columns-status" role="status" aria-live="polite"></p>
+    <div class="kkfeed-grid" data-role="column-choices" hidden></div>
+</details>

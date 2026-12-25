@@ -1,0 +1,85 @@
+<?php
+/** @var \KramKit\ProductFeed\Block\Adminhtml\Dashboard $block */
+$review = $data['review'];
+$job = $review['selected'];
+$jobUrl = static fn(int $key, int $after = 0) => $url('kramkitfeed/profile/index', [
+    'id' => $id, 'copy_job' => $key, 'after' => $after, '_fragment' => 'kkfeed-review',
+]);
+?>
+<details class="kkfeed-card" id="kkfeed-review" <?= $job ? 'open' : '' ?>>
+    <summary><?= $e(__('Improve product titles and descriptions')) ?></summary>
+    <?php if (!empty($profile['published_id'])): ?>
+        <p><?= $e(__('Prepare suggestions from verified publication #%1. Local jobs keep product data on this server. Enable the optimization worker in Magento cron or run the job from the CLI.', $profile['published_id'])) ?></p>
+        <form method="post" action="<?= $url('kramkitfeed/profile/optimize') ?>">
+            <input type="hidden" name="form_key" value="<?= $a($block->getFormKey()) ?>"/>
+            <input type="hidden" name="id" value="<?= $a($id) ?>"/>
+            <button type="submit" name="decision" value="local-title"><?= $e(__('Prepare titles')) ?></button>
+            <button type="submit" name="decision" value="local-description"><?= $e(__('Prepare descriptions')) ?></button>
+        </form>
+    <?php endif; ?>
+    <?php if ($review['recent']): ?>
+        <p><?= $e(__('Recent jobs')) ?>
+        <?php foreach ($review['recent'] as $key): ?>
+            <a href="<?= $jobUrl($key) ?>" <?= $key === $job ? 'aria-current="true"' : '' ?>>#<?= $e($key) ?></a>
+        <?php endforeach; ?>
+        </p>
+    <?php endif; ?>
+    <?php if ($job): ?>
+        <?php
+        $jobInfo = $review['status'];
+        $decidable = $jobInfo['current_source'] && $jobInfo['state'] === 'ready' && $jobInfo['suggestions']['pending'];
+        ?>
+        <h3><?= $e(__('Job #%1 · %2 · %3', $job, $jobInfo['mode'], $jobInfo['state'])) ?></h3>
+        <p><?= $e(__('%1 of %2 offers scanned · %3 pending · %4 approved · %5 rejected',
+            $jobInfo['scanned'], $jobInfo['target_offers'], $jobInfo['suggestions']['pending'],
+            $jobInfo['suggestions']['approved'], $jobInfo['suggestions']['rejected'])) ?>
+            <a href="<?= $jobUrl($job) ?>"><?= $e(__('Refresh from first page')) ?></a>
+        </p>
+        <?php if ($jobInfo['issue']): ?><p role="alert"><?= $e($jobInfo['issue']) ?></p><?php endif; ?>
+        <?php if (!$jobInfo['current_source']): ?>
+            <p><?= $e(__('The source profile or publication changed. This job is read-only.')) ?></p>
+        <?php endif; ?>
+        <?php if ($review['rows']): ?>
+            <form method="post" action="<?= $url('kramkitfeed/profile/optimize') ?>">
+                <input type="hidden" name="form_key" value="<?= $a($block->getFormKey()) ?>"/>
+                <input type="hidden" name="id" value="<?= $a($id) ?>"/>
+                <input type="hidden" name="copy_job" value="<?= $a($job) ?>"/>
+                <table class="data-grid">
+                    <thead><tr><th><?= $e(__('SKU')) ?></th><th><?= $e(__('Published content')) ?></th>
+                        <th><?= $e(__('Suggested content')) ?></th></tr></thead>
+                    <tbody>
+                    <?php foreach ($review['rows'] as $suggestion): ?>
+                        <tr>
+                            <td><label>
+                                <?php if ($decidable && $suggestion['state'] === 'pending'): ?>
+                                    <input type="checkbox" name="skus[]" value="<?= $a($suggestion['sku']) ?>"/>
+                                <?php endif; ?>
+                                <?= $e($suggestion['sku']) ?></label><br/><?= $e($suggestion['state']) ?></td>
+                            <?php foreach (['old_', ''] as $prefix): ?>
+                                <td>
+                                    <?php if ($suggestion['title'] !== ''): ?>
+                                        <strong><?= $e($suggestion[$prefix . 'title']) ?></strong>
+                                    <?php endif; ?>
+                                    <?php if ($suggestion['description'] !== ''): ?>
+                                        <p><?= $e($suggestion[$prefix . 'description']) ?></p>
+                                    <?php endif; ?>
+                                </td>
+                            <?php endforeach; ?>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+                <?php if ($decidable): ?>
+                    <p><?= $e(__('Approval saves a feed profile revision. The next generation uses the approved copy. Magento catalog values stay unchanged.')) ?></p>
+                    <label><input type="checkbox" name="confirm" value="1" required/>
+                        <?= $e(__('Apply my decision to the selected SKUs.')) ?></label>
+                    <button type="submit" name="decision" value="approve"><?= $e(__('Approve selected')) ?></button>
+                    <button type="submit" name="decision" value="reject"><?= $e(__('Reject selected')) ?></button>
+                <?php endif; ?>
+            </form>
+            <?php if ($review['next']): ?>
+                <a href="<?= $jobUrl($job, $review['next']) ?>"><?= $e(__('Next suggestions')) ?></a>
+            <?php endif; ?>
+        <?php endif; ?>
+    <?php endif; ?>
+</details>

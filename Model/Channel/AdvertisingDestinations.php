@@ -1,0 +1,211 @@
+<?php
+
+declare(strict_types=1);
+
+namespace KramKit\ProductFeed\Model\Channel;
+
+final class AdvertisingDestinations
+{
+    public static function all(): array
+    {
+        return [
+            'addrevenue' => [
+                'name' => 'Addrevenue',
+                'source' => 'https://addrevenue.io/en/blog/advertiser/this-is-how-you-set-up-your-product-feed',
+                'setup' => 'Paste the hosted Google Shopping XML URL under Products > Product feed. Use a separate feed for each language and currency you publish.',
+                'kind' => 'affiliate',
+                'schema' => 'google_xml',
+            ],
+            'adflow' => [
+                'name' => 'Adflow',
+                'source' => 'https://support.adflow.io/en/articles/5745010-what-are-the-requirements-for-a-product-feed',
+                'setup' => 'Connect the hosted Google Shopping RSS URL as the source for your formatted product images. Adflow checks the source daily for changes.',
+                'kind' => 'creative',
+                'schema' => 'google_xml',
+            ],
+            'adly' => [
+                'name' => 'Adly',
+                'source' => 'https://getadly.com/workflows/design-meta-catalog-images-from-product-feed.html',
+                'setup' => 'In Brand Power > Catalog Studio, paste the public XML URL. Check the imported item count and detected fields before binding them to a design template.',
+                'kind' => 'creative',
+                'schema' => 'meta_xml',
+            ],
+            'admitad' => [
+                'name' => 'Admitad',
+                'source' => 'https://support.mitgo.com/hc/en-us/articles/33311956438546-Product-feed-what-it-is-and-how-to-upload-it-to-affiliate-program',
+                'setup' => 'Share the Google Merchant XML URL with your Admitad contact. Supply the Google taxonomy category ID for each item and check the feed in your program settings.',
+                'kind' => 'affiliate',
+                'schema' => 'google_xml',
+                'require' => 'google_product_category',
+            ],
+            'adtraction' => [
+                'name' => 'Adtraction',
+                'source' => 'https://adtraction.com/fr/blog/affiliation-qu-est-ce-qu-un-flux-produits-et-comment-bien-le-gerer/',
+                'setup' => 'Provide the Google Shopping XML feed for your affiliate program. Ask your Adtraction contact to verify that the feed imports and the partner catalog has current prices and stock.',
+                'kind' => 'affiliate',
+                'schema' => 'google_xml',
+            ],
+            'afffast' => [
+                'name' => 'AffFast',
+                'source' => 'https://docs.afffast.com/docs/run-a-program/terms#product-feed',
+                'setup' => 'Edit your direct program and enter the public HTTPS feed URL. Supply a valid GTIN for each item and omit expired sale prices because AffFast does not read sale-price dates.',
+                'kind' => 'affiliate',
+                'schema' => 'google_xml',
+                'require' => 'gtin',
+            ],
+            'affilae' => [
+                'name' => 'Affilae',
+                'source' => 'https://affilae.com/en/documentations/45353/',
+                'setup' => 'Add the public feed URL, select XML and UTF-8, and set XML Item to item. Confirm that each partnership receives a tracked feed URL.',
+                'kind' => 'affiliate',
+                'schema' => 'google_xml',
+            ],
+            'affise' => [
+                'name' => 'Affise',
+                'source' => 'https://help-center.affise.com/en/articles/9423944-add-product-feed',
+                'setup' => 'Go to Tools > Product feeds and create a feed with Retrieve from a website. Enter the XML URL, identify the item element, and map the imported fields before attaching the feed to an offer.',
+                'kind' => 'affiliate',
+                'schema' => 'google_xml',
+            ],
+            'affilinode' => [
+                'name' => 'affilinode',
+                'source' => 'https://affilinode.com/en/help/partnerprogramm-anlegen.html',
+                'setup' => 'Add a shop of the Own product feed type and enter the HTTPS XML URL. Use product URLs that already carry any affiliate tracking required by your program.',
+                'kind' => 'affiliate',
+                'schema' => 'google_xml',
+            ],
+            'affilyflow' => [
+                'name' => 'Affilyflow',
+                'source' => 'https://www.affilyflow.com/en/docs/store/products-and-feed',
+                'setup' => 'Under Program > Products, enter the Google Shopping XML URL and select Sync now to check the imported products. Keep the feed within 40 MB.',
+                'kind' => 'affiliate',
+                'schema' => 'google_xml',
+            ],
+            'bannerwise' => [
+                'name' => 'Bannerwise',
+                'source' => 'https://help.bannerwise.io/en/articles/3058767-how-to-upload-a-dynamic-xml-feed-for-google-ads-in-bannerwise',
+                'setup' => 'Add a dynamic feed, select Google Ads and Retail, and paste the same XML source URL used by your Google Ads campaign. Set the currency format and map the feed fields.',
+                'kind' => 'creative',
+                'schema' => 'google_xml',
+            ],
+            'bantoa' => [
+                'name' => 'Bantoa',
+                'source' => 'https://business.bantoa.com/en/social-app/integration',
+                'setup' => 'Provide your Google Shopping XML URL for Social App onboarding. Use product images of at least 600 by 600 pixels and review the category and size mapping before campaign use.',
+                'kind' => 'advertising',
+                'schema' => 'google_xml',
+            ],
+            'bluewinston' => [
+                'name' => 'BlueWinston',
+                'source' => 'https://www.bluewinston.com/tutorials/ga4-labelizer/',
+                'setup' => 'In GA4 Labelizer, select Product Feed and add the hosted XML URL. Map the product ID, page URL and image tags, and match the IDs to the ones used in your GA4 events.',
+                'kind' => 'advertising',
+                'schema' => 'google_xml',
+            ],
+            'cj_direct' => [
+                'name' => 'CJ',
+                'source' => 'https://developers.cj.com/docs/data-imports/product-feeds',
+                'setup' => 'Register a Shopping (Google Format) feed under Campaigns > Ad Assets > Product Feeds. Test the import first and provide the brand and either GTIN or MPN for new products with identifiers.',
+                'kind' => 'affiliate',
+                'schema' => 'google_xml',
+                'destination' => 'cj',
+            ],
+            'commission_factory' => [
+                'name' => 'Commission Factory',
+                'source' => 'https://help.commissionfactory.com/how-to-upload-and-map-a-new-datafeed-advertisers',
+                'setup' => 'Add a data feed in the advertiser dashboard and choose the scheduled URL option. Paste the Google Shopping XML URL, confirm the field matches, and review the import summary.',
+                'kind' => 'affiliate',
+                'schema' => 'google_xml',
+            ],
+            'cropink' => [
+                'name' => 'Cropink',
+                'source' => 'https://help.cropink.com/data-source/connect-a-data-source/',
+                'setup' => 'Choose Connect Data Source > Product feed file and enter the Google Shopping RSS URL. Check the imported product and image counts before applying a design.',
+                'kind' => 'creative',
+                'schema' => 'google_xml',
+            ],
+            'emberfeed' => [
+                'name' => 'Emberfeed',
+                'source' => 'https://emberfeed.com/xml-feed-editor',
+                'setup' => 'Import the hosted RSS catalog into Emberfeed. Bind product fields to your image template, preview the rendered items, and publish the generated feed URL for your ad catalog.',
+                'kind' => 'creative',
+                'schema' => 'google_xml',
+            ],
+            'feedforce' => [
+                'name' => 'FeedForce',
+                'source' => 'https://feedforce.co/faq/',
+                'setup' => 'Connect the hosted product XML URL as the source for your catalog ads. Check the imported items, apply a branded creative template, and preview placement-specific results.',
+                'kind' => 'creative',
+                'schema' => 'google_xml',
+            ],
+            'goadserver' => [
+                'name' => 'GoAdserver',
+                'source' => 'https://www.goadserver.com/docs/product-feeds/',
+                'setup' => 'Under Feeds > Product catalogues, add the Google Merchant XML URL to your native or banner campaign. Keep the source within 20 MB and 5,000 products.',
+                'kind' => 'advertising',
+                'schema' => 'google_xml',
+            ],
+            'hunch' => [
+                'name' => 'Hunch',
+                'source' => 'https://www.hunchads.com/blog/ad-localization-complete-guide',
+                'setup' => 'Create a Hunch Catalog and paste the Google Shopping XML URL in its Input section. Match the sync schedule to the source refresh and check product fields in Feed Mapper.',
+                'kind' => 'creative',
+                'schema' => 'google_xml',
+            ],
+            'polsat_media' => [
+                'name' => 'Polsat Media',
+                'source' => 'https://www.polsatmedia.pl/bin/ef59bcf1bd3848a9f3e8983b65188ea0/Technical_specification_PM_display_31102025.pdf#page=63',
+                'setup' => 'Provide an HTTPS Google RSS feed for the Perfo product ad placement. Include at least 12 products, keep the URL directly accessible, and provide the logo as a separate asset.',
+                'kind' => 'advertising',
+                'schema' => 'google_xml',
+            ],
+            'rakuten_advertising' => [
+                'name' => 'Rakuten Advertising',
+                'source' => 'https://rakutenadvertising.com/product-feed-specification/',
+                'setup' => 'Provide a Google Product Feed TSV for your Rakuten Advertising campaign. Include the Google category and GTIN for social and search as applicable and match item IDs to on-site tagging.',
+                'kind' => 'advertising',
+                'schema' => 'google_tsv',
+                'require' => 'google_product_category',
+            ],
+            'ringier_axel_springer' => [
+                'name' => 'Ringier Axel Springer',
+                'source' => 'https://reklama.ringieraxelspringer.pl/en/asset/specyfikacje_product_feed_specification.pdf',
+                'setup' => 'Provide the Google Merchant RSS file and send tracking parameters separately for campaign setup. To show promotional prices, provide the lowest price from the previous 30 days as required by the campaign.',
+                'kind' => 'advertising',
+                'schema' => 'google_xml',
+            ],
+            'tradetracker' => [
+                'name' => 'TradeTracker',
+                'source' => 'https://tradetracker.com/ae/knowledge-centre/gdpr/',
+                'setup' => 'Provide your Google Shopping XML URL as a product feed for the advertiser campaign. Keep the feed current so affiliates receive up-to-date offers.',
+                'kind' => 'affiliate',
+                'schema' => 'google_xml',
+                'stock' => 'in_stock',
+            ],
+            'vk_ads' => [
+                'name' => 'VK Ads',
+                'source' => 'https://www.target.my.com/en/help/general/ecomm/feed_catalog/ecomm_catalog_g_goods',
+                'setup' => 'In the Commercial Center, add a product catalog using the Google specification. Keep descriptions within 256 characters and match product IDs to catalog events.',
+                'kind' => 'advertising',
+                'schema' => 'google_xml',
+                'availability' => ['in_stock', 'out_of_stock'],
+            ],
+            'webgains' => [
+                'name' => 'Webgains',
+                'source' => 'https://knowledgehub.webgains.com/home/product-feed',
+                'setup' => 'Add a hosted Google Shopping XML feed on the advertiser platform. Map a Google product category for every offer and check the feed validation report.',
+                'kind' => 'affiliate',
+                'schema' => 'google_xml',
+                'require' => 'google_product_category',
+            ],
+            'yandex_direct' => [
+                'name' => 'Yandex Direct',
+                'source' => 'https://yandex.com/support/direct/en/feeds/requirements-other-product',
+                'setup' => 'Add the Google Shopping RSS file or URL as a product sales feed. Use direct image URLs and keep each item ID the same wherever the product appears in your feeds.',
+                'kind' => 'advertising',
+                'schema' => 'google_xml',
+                'availability' => ['in_stock', 'out_of_stock', 'preorder'],
+            ],
+        ];
+    }
+}

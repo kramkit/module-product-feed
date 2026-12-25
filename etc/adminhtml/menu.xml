@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Backend:etc/menu.xsd">
+    <menu>
+        <add id="KramKit_ProductFeed::view" title="Product Feeds and Catalog Audit" translate="title" module="KramKit_ProductFeed" parent="Magento_Catalog::inventory" sortOrder="35" action="kramkitfeed/profile/index" resource="KramKit_ProductFeed::view"/>
+    </menu>
+</config>

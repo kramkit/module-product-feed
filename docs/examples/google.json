@@ -1,0 +1,13 @@
+{
+    "name": "Google Shopping",
+    "store_id": 1,
+    "channel": "google",
+    "format": "xml",
+    "interval": 0,
+    "min_percent": 70,
+    "mapping": {
+        "title": "name|parent.name",
+        "description": "description|short_description|parent.description|parent.short_description",
+        "condition": "=new"
+    }
+}

@@ -1,0 +1,21 @@
+<!--@subject {{trans "Product Feed update for profile %profile_id" profile_id=$profile_id}} @-->
+<!--@vars {
+"var profile_id":"Feed profile ID",
+"var run_id":"Feed run ID",
+"var store_id":"Store view ID",
+"var remote_id":"Remote connection record ID",
+"var published":"Publication succeeded",
+"var blocked":"Publication was blocked",
+"var failed":"Feed run failed",
+"var review":"Publication is awaiting review",
+"var remote_success":"Remote file delivery succeeded",
+"var remote_failure":"Remote delivery failed"
+} @-->
+{{trans "Feed profile %profile_id, run %run_id, store view %store_id" profile_id=$profile_id run_id=$run_id store_id=$store_id}}
+
+{{depend published}}{{trans "The feed was published. Open Product Feeds from the Catalog menu to review the publication."}}{{/depend}}
+{{depend blocked}}{{trans "Publication was blocked. Open Product Feeds from the Catalog menu to review the validation results."}}{{/depend}}
+{{depend failed}}{{trans "The feed run failed. Open Product Feeds from the Catalog menu to review its run history."}}{{/depend}}
+{{depend review}}{{trans "The publication is awaiting approval. Open Product Feeds from the Catalog menu to review the candidate."}}{{/depend}}
+{{depend remote_success}}{{trans "Delivery to remote connection %remote_id succeeded. Confirm in the receiving system that it processed the file." remote_id=$remote_id}}{{/depend}}
+{{depend remote_failure}}{{trans "Delivery to remote connection %remote_id failed. Open Product Feeds from the Catalog menu to review the connection status." remote_id=$remote_id}}{{/depend}}

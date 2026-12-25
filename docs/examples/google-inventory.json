@@ -1,0 +1,9 @@
+{
+    "name": "Google supplemental inventory",
+    "store_id": 1,
+    "channel": "google_patch_inventory",
+    "format": "tsv",
+    "interval": 0,
+    "review_required": 1,
+    "strict": 1
+}

@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Acl/etc/acl.xsd">
+    <acl><resources><resource id="Magento_Backend::admin">
+        <resource id="Magento_Catalog::catalog">
+            <resource id="Magento_Catalog::catalog_inventory">
+                <resource id="KramKit_ProductFeed::feeds" title="Product Feeds and Catalog Audit" translate="title" sortOrder="35">
+                    <resource id="KramKit_ProductFeed::view" title="View Profiles and Audit Summaries" translate="title"/>
+                    <resource id="KramKit_ProductFeed::manage" title="Edit Profiles, Preview and Schedule Feeds" translate="title"/>
+                    <resource id="KramKit_ProductFeed::run" title="Run Audits and Generate Feeds" translate="title"/>
+                    <resource id="KramKit_ProductFeed::download" title="Download Feeds and Issue Reports" translate="title"/>
+                    <resource id="KramKit_ProductFeed::publish" title="Approve, Restore and Manage Feed Delivery" translate="title"/>
+                    <resource id="KramKit_ProductFeed::listings" title="Create and Publish Marketplace Listings" translate="title"/>
+                    <resource id="KramKit_ProductFeed::delete" title="Delete Profiles and Their History" translate="title"/>
+                </resource>
+            </resource>
+        </resource>
+    </resource></resources></acl>
+</config>

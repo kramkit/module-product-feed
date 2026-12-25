@@ -1,0 +1,51 @@
+<?php
+/** @var array $definition */
+/** @var \Closure $e */
+/** @var \Closure $a */
+?>
+<details class="kkfeed-field">
+    <summary><?= $e(__('Supplemental feed data')) ?></summary>
+    <p class="kkfeed-hint">
+        <?= $e(__('Join content fixes to this profile by exact product SKU. Start with a sku header followed by the content fields to update. Blank cells are skipped.')) ?>
+    </p>
+    <div class="kkfeed-grid">
+        <div class="kkfeed-field">
+            <label for="kkfeed-supplement-format"><?= $e(__('File format')) ?></label>
+            <select id="kkfeed-supplement-format" name="definition[supplement_format]">
+                <option value="csv" <?= ($definition['supplement_format'] ?? 'csv') === 'csv' ? 'selected' : '' ?>>
+                    <?= $e(__('CSV (comma-separated)')) ?>
+                </option>
+                <option value="tsv" <?= ($definition['supplement_format'] ?? '') === 'tsv' ? 'selected' : '' ?>>
+                    <?= $e(__('TSV (tab-separated)')) ?>
+                </option>
+            </select>
+        </div>
+        <div class="kkfeed-field">
+            <label for="kkfeed-supplement-mode"><?= $e(__('When a matching SKU already has content')) ?></label>
+            <select id="kkfeed-supplement-mode" name="definition[supplement_mode]">
+                <option value="fill" <?= ($definition['supplement_mode'] ?? 'fill') === 'fill' ? 'selected' : '' ?>>
+                    <?= $e(__('Keep existing values')) ?>
+                </option>
+                <option value="override" <?= ($definition['supplement_mode'] ?? '') === 'override' ? 'selected' : '' ?>>
+                    <?= $e(__('Replace with supplied values')) ?>
+                </option>
+            </select>
+        </div>
+    </div>
+    <div class="kkfeed-field">
+        <label for="kkfeed-supplement-data"><?= $e(__('Supplemental data')) ?></label>
+        <textarea id="kkfeed-supplement-data" name="definition[supplement_data]" rows="5"
+                  maxlength="2097152" spellcheck="false" aria-describedby="kkfeed-supplement-help"
+                  placeholder="sku,title,color&#10;TSHIRT-BLUE,Classic cotton T-shirt,Blue"><?= $e($definition['supplement_data'] ?? '') ?></textarea>
+        <p class="kkfeed-hint" id="kkfeed-supplement-help">
+            <?= $e(__('Supported columns after sku: %1.', implode(', ', \KramKit\ProductFeed\Model\Enrichment\Supplement::columns()))) ?>
+            <?= $e(__('Use the feed enrichment command to validate or import larger files and draft reviewable suggestions.')) ?>
+        </p>
+    </div>
+    <?php if (!empty($definition['supplement_copy_data'])): ?>
+        <label for="kkfeed-approved-copy"><?= $e(__('Approved titles and descriptions (CSV)')) ?></label>
+        <textarea id="kkfeed-approved-copy" name="definition[supplement_copy_data]" rows="5"
+                  spellcheck="false"><?= $e($definition['supplement_copy_data']) ?></textarea>
+        <p class="kkfeed-hint"><?= $e(__('These approved cells override the supplement before feed rules. Clear this CSV to remove the overrides from the next revision.')) ?></p>
+    <?php endif; ?>
+</details>

@@ -1,0 +1,11 @@
+{
+    "name": "Meta catalog",
+    "store_id": 1,
+    "channel": "meta",
+    "format": "csv",
+    "stock": "all",
+    "mapping": {
+        "brand": "manufacturer|parent.manufacturer",
+        "condition": "=new"
+    }
+}

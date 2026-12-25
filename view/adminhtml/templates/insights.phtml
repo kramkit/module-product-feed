@@ -1,0 +1,127 @@
+<?php
+/** @var \KramKit\ProductFeed\Block\Adminhtml\Dashboard $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$insights = $data['insights'];
+$summary = [
+    'attention' => __('Review suggested actions.'),
+    'assessed' => __('No threshold was crossed among the metrics with enough evidence.'),
+    'no_activity' => __('No consented feed clicks or retained attributed orders were recorded in either week. Verify the published links and storefront consent setup.'),
+    'insufficient_data' => __('The recorded sample is too small to assess a decline. Keep the feed active and check again after more consented traffic arrives.'),
+    'disabled' => __('Sales attribution is turned off for this profile. Enable it if you want to measure consented feed traffic.'),
+    'not_published' => __('Publish a feed with attribution enabled and refresh the destination links to start collecting data.'),
+    'collection_unavailable' => __('Check the store view’s deployment settings and consent cookie before using feed insights.'),
+    'unavailable' => __('Attribution totals could not be read. Try again and check the Magento logs if the issue persists.'),
+];
+$metrics = [
+    'clicks' => __('Recorded clicks'),
+    'orders' => __('Retained attributed orders'),
+    'conversion' => __('Orders per 100 recorded clicks'),
+    'traffic_without_orders' => __('Traffic without orders'),
+    'margin' => __('Gross merchandise margin'),
+    'roas' => __('Return on ad spend'),
+];
+$coverage = [
+    'low_baseline_traffic' => __('Fewer than 30 recorded clicks in the previous week.'),
+    'low_baseline_orders' => __('Fewer than five retained attributed orders in the previous week.'),
+    'low_conversion_sample' => __('Requires 30 recorded clicks in each week and five retained attributed orders in the previous week.'),
+    'low_recent_traffic' => __('Fewer than 50 recorded clicks in the recent week.'),
+    'low_financial_sample' => __('Requires five retained attributed orders in each week.'),
+    'currency_not_comparable' => __('Retained sales must use one shared base currency across both weeks.'),
+    'margin_unavailable' => __('Requires positive retained merchandise revenue and recorded costs for every retained line in both weeks.'),
+    'spend_unavailable' => __('Supply verified spend totals for both weeks in the insights CLI report to compare ROAS.'),
+    'spend_not_comparable' => __('Requires positive spend in the retained sales currency for both weeks.'),
+    'roas_baseline_unavailable' => __('Requires a positive ROAS in the previous week.'),
+];
+$escape = static fn($value): string => $escaper->escapeHtml((string)$value);
+$format = static function (float|int|null $value, string $unit = ''): string {
+    if ($value === null) {
+        return (string)__('Unavailable');
+    }
+
+    return match ($unit) {
+        'percent' => (string)__('%1%', number_format($value, 2)),
+        'multiple' => (string)__('%1×', number_format($value, 2)),
+        'orders_per_100_clicks' => number_format($value, 2),
+        default => number_format($value),
+    };
+};
+?>
+<section class="kkfeed-card" id="kkfeed-insights" aria-labelledby="kkfeed-insights-title">
+    <h2 id="kkfeed-insights-title"><?= $escape(__('Feed insights')) ?></h2>
+    <?php if ($insights === false): ?>
+        <p><?= $escape($summary['unavailable']) ?></p>
+    <?php elseif (!$insights['profiles']): ?>
+        <p><?= $escape(__('Save a feed profile and publish it with sales attribution enabled to start measuring consented traffic.')) ?></p>
+    <?php else: ?>
+        <?php $windows = $insights['windows_utc']; ?>
+        <p>
+            <?= $escape(__(
+                'Recent %1 through %2. Previous %3 through %4. Dates are inclusive UTC click days.',
+                $windows['recent']['from'],
+                $windows['recent']['through'],
+                $windows['previous']['from'],
+                $windows['previous']['through']
+            )) ?>
+        </p>
+        <p class="kkfeed-muted">
+            <?= $escape(__(
+                'Only consented feed traffic is measured. Orders can arrive up to %1 days after a click and refunds can revise these totals.',
+                $insights['attribution_window_days']
+            )) ?>
+        </p>
+        <?php foreach ($insights['profiles'] as $item): ?>
+            <?php
+            $profileId = $item['profile_id'];
+            $profileUrl = $block->getUrl('kramkitfeed/profile/index', ['id' => $profileId, '_fragment' => 'kkfeed-insights']);
+            $previous = $item['previous'];
+            $recent = $item['recent'];
+            $gaps = array_filter((array)$item['coverage'], static fn(string $status): bool => $status !== 'assessed');
+            ?>
+            <article>
+                <h3>
+                    <a href="<?= $escaper->escapeUrl($profileUrl) ?>">
+                        <?= $escape($item['name'] ?: __('Feed profile %1', $profileId)) ?>
+                    </a>
+                </h3>
+                <p><?= $escape($summary[$item['status']]) ?></p>
+                <?php if ($recent !== null): ?>
+                    <p class="kkfeed-muted">
+                        <?= $escape(__(
+                            'Recent %1 clicks · %2 orders. Previous %3 clicks · %4 orders.',
+                            $format($recent['clicks']),
+                            $format($recent['orders']),
+                            $format($previous['clicks']),
+                            $format($previous['orders'])
+                        )) ?>
+                    </p>
+                <?php endif; ?>
+                <?php if ($item['signals']): ?>
+                    <ul>
+                        <?php foreach ($item['signals'] as $signal): ?>
+                            <li>
+                                <strong><?= $escape($signal['title']) ?></strong>
+                                <?= $escape(__(
+                                    'Recent %1, previous %2.',
+                                    $format($signal['recent'], $signal['unit']),
+                                    $format($signal['previous'], $signal['unit'])
+                                )) ?>
+                                <?= $escape($signal['next_step']) ?>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                <?php endif; ?>
+                <?php if ($gaps): ?>
+                    <details>
+                        <summary><?= $escape(__('Evidence needed')) ?></summary>
+                        <dl>
+                            <?php foreach ($gaps as $metric => $reason): ?>
+                                <dt><?= $escape($metrics[$metric]) ?></dt>
+                                <dd><?= $escape($coverage[$reason]) ?></dd>
+                            <?php endforeach; ?>
+                        </dl>
+                    </details>
+                <?php endif; ?>
+            </article>
+        <?php endforeach; ?>
+    <?php endif; ?>
+</section>

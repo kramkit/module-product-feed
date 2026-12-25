@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <head>
+        <css src="KramKit_ProductFeed::css/dashboard.css"/>
+        <css src="KramKit_ProductFeed::css/builder.css"/>
+    </head>
+    <body>
+        <referenceContainer name="content">
+            <block class="KramKit\ProductFeed\Block\Adminhtml\Dashboard" name="kramkit.feed.dashboard" template="KramKit_ProductFeed::dashboard.phtml">
+                <block class="KramKit\ProductFeed\Block\Adminhtml\Builder" name="kramkit.feed.builder" as="builder" template="KramKit_ProductFeed::builder.phtml"/>
+            </block>
+        </referenceContainer>
+    </body>
+</page>

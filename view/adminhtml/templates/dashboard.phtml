@@ -1,0 +1,652 @@
+<?php
+/** @var \KramKit\ProductFeed\Block\Adminhtml\Dashboard $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$data = $block->workspace();
+$profile = $data['profile'] ?? [];
+$definition = $profile['definition'] ?? [];
+$id = (int)($profile['id'] ?? 0);
+$revision = (int)($profile['revision'] ?? 0);
+$preview = $data['preview'] ?? null;
+$canManage = $block->allowed('manage');
+$canRun = $block->allowed('run');
+$canPublish = $block->allowed('publish');
+$canDelete = $block->allowed('delete');
+$canDownload = $block->allowed('download');
+$e = static fn($value) => $escaper->escapeHtml((string)$value);
+$a = static fn($value) => $escaper->escapeHtmlAttr((string)$value);
+$url = static fn($route, $params = []) => $escaper->escapeUrl($block->getUrl($route, $params));
+$counts = [
+    'scanned' => __('Scanned'),
+    'eligible' => __('Eligible'),
+    'rejected' => __('Rejected'),
+    'filtered' => __('Filtered'),
+    'parents' => __('Parents'),
+    'warnings' => __('Warnings'),
+    'errors' => __('Errors'),
+];
+$presets = \KramKit\ProductFeed\Model\Channel\Presets::all();
+$destinationKinds = \KramKit\ProductFeed\Model\Channel\Destinations::kinds();
+$channelLabels = [];
+foreach ($presets as $key => $preset) {
+    $channelLabels[$key] = __($preset['label']);
+}
+$yesNo = [0 => __('No'), 1 => __('Yes')];
+$selects = [
+    'store_id' => ['label' => __('Store view'), 'options' => $data['stores'] ?? []],
+    'channel' => ['label' => __('Channel'), 'options' => $channelLabels],
+    'format' => ['label' => __('Format'), 'options' => \KramKit\ProductFeed\Model\Channel\Presets::formats()],
+    'interval' => ['label' => __('Hourly schedule'), 'options' => [
+        0 => __('Off'), 1 => __('Every hour'), 6 => __('Every 6 hours'),
+        12 => __('Every 12 hours'), 24 => __('Every 24 hours'),
+    ]],
+    'interval_minutes' => ['label' => __('Minute schedule'), 'options' => [
+        0 => __('Off'), 5 => __('Every 5 minutes'), 15 => __('Every 15 minutes'), 30 => __('Every 30 minutes'),
+    ]],
+    'review_required' => ['label' => __('Approve each publication manually'), 'options' => $yesNo],
+    'refresh_minutes' => ['label' => __('Price and stock refresh'), 'options' => [
+        0 => __('Off'), 2 => __('Every 2 minutes between full runs'),
+    ]],
+    'image_max_edge' => ['label' => __('Maximum product image edge'), 'options' => [
+        0 => __('Original image'), 600 => __('600 px'), 800 => __('800 px'), 1000 => __('1,000 px'),
+        1200 => __('1,200 px'), 1600 => __('1,600 px'), 2000 => __('2,000 px'),
+    ]],
+    'gallery_limit' => ['label' => __('Extra gallery images per offer'), 'options' => [0 => __('Off')] + array_combine(range(1, 10), range(1, 10))],
+    'after_import' => ['label' => __('Audit after catalog import'), 'options' => $yesNo],
+    'alerts' => ['label' => __('Send Admin inbox alerts'), 'options' => $yesNo],
+    'stock' => ['label' => __('Stock filter'), 'options' => ['all' => __('All stock states'), 'in_stock' => __('In stock only')]],
+    'variants' => ['label' => __('Product selection'), 'options' => [
+        'all' => __('All products'), 'variants' => __('Variants'), 'standalone' => __('Standalone products'),
+    ]],
+];
+$inputs = [
+    'min_price' => __('Minimum price'),
+    'max_price' => __('Maximum price'),
+    'sku_prefix' => __('SKU prefix'),
+    'category_ids' => __('Category IDs'),
+    'min_percent' => __('Minimum eligible percentage'),
+    'min_offers' => __('Minimum offer count'),
+    'max_removed' => __('Maximum removed offers (%)'),
+    'price_delta' => __('Large price change starts at (%)'),
+    'max_price_changes' => __('Maximum offers with large price changes (%)'),
+    'max_stock_changes' => __('Maximum offers changing stock status (%)'),
+];
+?>
+<div class="kkfeed">
+    <header class="kkfeed-hero">
+        <div>
+            <div class="kkfeed-eyebrow"><?= $e(__('KramKit · Catalog operations')) ?></div>
+            <h1><?= $e(__('Product Feed & Catalog Audit')) ?></h1>
+            <p><?= $e(__('Prepare channel-ready product feeds, inspect catalog issues and publish verified snapshots.')) ?></p>
+        </div>
+        <div class="kkfeed-hero-mark" aria-hidden="true">
+            <svg viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2.5">
+                <rect x="6" y="7" width="26" height="31" rx="4"/>
+                <path d="M12 15h14M12 21h10M12 27h6"/>
+                <circle cx="33" cy="32" r="8"/><path d="m39 38 5 5"/>
+            </svg>
+        </div>
+    </header>
+
+    <?php if (!empty($data['url'])): ?>
+        <section class="kkfeed-notice" role="status">
+            <h2><?= $e(__('Private feed URL')) ?></h2>
+            <p><?= $e(__('This URL is shown once. Copy it now, keep it secret and use HTTPS when connecting your channel. Rotating the URL invalidates the previous one.')) ?></p>
+            <label for="kkfeed-private-url"><?= $e(__('Feed URL')) ?></label>
+            <input id="kkfeed-private-url" type="text" readonly value="<?= $a($data['url']) ?>"/>
+        </section>
+    <?php endif; ?>
+
+    <div class="kkfeed-shell">
+        <aside class="kkfeed-sidebar" aria-label="<?= $a(__('Feed profiles')) ?>">
+            <div class="kkfeed-sidebar-head">
+                <h2><?= $e(__('Profiles')) ?></h2>
+                <?php if ($canManage): ?>
+                    <a class="action-secondary kkfeed-small" href="<?= $url('kramkitfeed/profile/index') ?>"><?= $e(__('New profile')) ?></a>
+                <?php endif; ?>
+            </div>
+            <?php if (empty($data['profiles'])): ?>
+                <p class="kkfeed-muted"><?= $e(__('No saved profiles yet.')) ?></p>
+            <?php else: ?>
+                <nav aria-label="<?= $a(__('Select a profile')) ?>">
+                    <ul class="kkfeed-profiles">
+                        <?php foreach ($data['profiles'] as $item): ?>
+                            <?php $itemId = (int)($item['id'] ?? 0); ?>
+                            <li>
+                                <a href="<?= $url('kramkitfeed/profile/index', ['id' => $itemId]) ?>"
+                                   <?= $id === $itemId ? 'aria-current="page"' : '' ?>>
+                                    <strong><?= $e($item['definition']['name'] ?? '') ?></strong>
+                                    <span><?= $e($channelLabels[$item['definition']['channel']] ?? $item['definition']['channel']) ?>
+                                        · <?= $e($data['stores'][$item['definition']['store_id'] ?? 0] ?? __('Store view')) ?></span>
+                                </a>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                </nav>
+            <?php endif; ?>
+            <?php if ($canPublish && !empty($data['diagnostics'])): ?>
+                <?php require __DIR__ . '/diagnostics.phtml'; ?>
+            <?php endif; ?>
+        </aside>
+
+        <main class="kkfeed-main">
+            <?php if (!empty($data['progress'])): ?>
+                <?php require __DIR__ . '/progress.phtml'; ?>
+            <?php endif; ?>
+            <?php if (isset($data['insights']) && (!$id || !empty($data['saved']['attribution_enabled']))): ?>
+                <?php require __DIR__ . '/insights.phtml'; ?>
+            <?php endif; ?>
+            <?php if ($canManage && $canPublish && isset($data['review']) && ($profile['published_id'] || $data['review']['recent'])): ?>
+                <?php require __DIR__ . '/optimization.phtml'; ?>
+            <?php endif; ?>
+            <section class="kkfeed-card" aria-labelledby="kkfeed-profile-title">
+                <div class="kkfeed-card-head">
+                    <div>
+                        <div class="kkfeed-kicker"><?= $e(__('Configuration')) ?></div>
+                        <h2 id="kkfeed-profile-title"><?= $e($id ? ($definition['name'] ?? __('Feed profile')) : __('New feed profile')) ?></h2>
+                    </div>
+                    <?php if ($id): ?>
+                        <span class="kkfeed-badge"><?= $e(__('Revision %1', $revision)) ?></span>
+                    <?php endif; ?>
+                </div>
+                <form method="post" action="<?= $url('kramkitfeed/profile/save') ?>">
+                    <input type="hidden" name="form_key" value="<?= $a($block->getFormKey()) ?>"/>
+                    <input type="hidden" name="id" value="<?= $a($id) ?>"/>
+                    <input type="hidden" name="revision" value="<?= $a($revision) ?>"/>
+                    <fieldset class="kkfeed-fields" <?= $canManage ? '' : 'disabled' ?>>
+                        <legend class="kkfeed-sr"><?= $e(__('Profile settings')) ?></legend>
+                        <div class="kkfeed-grid">
+                            <div class="kkfeed-field kkfeed-wide">
+                                <label for="kkfeed-name"><?= $e(__('Profile name')) ?></label>
+                                <input id="kkfeed-name" name="definition[name]" required maxlength="120" value="<?= $a($definition['name'] ?? '') ?>"/>
+                            </div>
+                            <?php foreach ($selects as $key => $select): ?>
+                                <div class="kkfeed-field">
+                                    <label for="kkfeed-<?= $a($key) ?>"><?= $e($select['label']) ?></label>
+                                    <select id="kkfeed-<?= $a($key) ?>" name="definition[<?= $a($key) ?>]">
+                                        <?php foreach ($select['options'] as $value => $label): ?>
+                                            <option value="<?= $a($value) ?>" <?= (string)($definition[$key] ?? '') === (string)$value ? 'selected' : '' ?>><?= $e($label) ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+                        <?php if ($canManage): ?>
+                            <?php require __DIR__ . '/library.phtml'; ?>
+                        <?php endif; ?>
+                        <p class="kkfeed-hint"><?= $e(__('Choose one interval, a cron expression or specific clock times. Leave all schedules off for manual runs. Fast refresh requires automatic publication and a compatible profile.')) ?></p>
+                        <details class="kkfeed-field">
+                            <summary><?= $e(__('Specific times and publication safeguards')) ?></summary>
+                            <div class="kkfeed-grid">
+                                <?php foreach ([
+                                    'schedule_cron' => [__('Five-field cron expression, such as */15 8-18 * * MON-FRI'), ''],
+                                    'schedule_times' => [__('Local times, such as 06:15,18:30'), ''],
+                                    'schedule_days' => [__('Weekdays from Monday (1) to Sunday (7)'), '1,2,3,4,5,6,7'],
+                                    'schedule_zone' => [__('Time zone, such as Europe/Paris'), 'UTC'],
+                                ] as $key => [$label, $fallback]): ?>
+                                    <div class="kkfeed-field">
+                                        <label for="kkfeed-<?= $a($key) ?>"><?= $e($label) ?></label>
+                                        <input id="kkfeed-<?= $a($key) ?>" name="definition[<?= $a($key) ?>]" value="<?= $a($definition[$key] ?? $fallback) ?>"/>
+                                    </div>
+                                <?php endforeach; ?>
+                            </div>
+                            <label for="kkfeed-quality"><?= $e(__('Minimum valid values per field (%)')) ?></label>
+                            <textarea id="kkfeed-quality" name="definition[quality_limits]" rows="3" placeholder="brand=95&#10;gtin=90"><?= $e($definition['quality_limits'] ?? '') ?></textarea>
+                            <p class="kkfeed-hint"><?= $e(__('One selected field per line. Counts include rejected offers and exclude filtered products. A missed target blocks publication.')) ?></p>
+                        </details>
+                        <div class="kkfeed-presets" data-mage-init='{"KramKit_ProductFeed/js/channel":{}}'>
+                            <?php foreach ($presets as $key => $preset): ?>
+                                <div data-channel="<?= $a($key) ?>" data-format="<?= $a($preset['format']) ?>"
+                                     data-destination="<?= $a(\KramKit\ProductFeed\Model\Channel\Library::destination($key, $preset) ?? '') ?>"
+                                     data-commerce="<?= in_array($preset['kind'] ?? null, \KramKit\ProductFeed\Model\Channel\Destinations::COMMERCE, true) ? '1' : '0' ?>"
+                                     data-kind="<?= $a($preset['kind'] ?? '') ?>" data-currency="<?= $a($preset['currency']) ?>"
+                                     data-scope="<?= $a(\KramKit\ProductFeed\Model\Channel\Library::scope($key, $preset)) ?>"
+                                     data-formats="<?= $a(implode(',', $preset['direct_formats'] ?: [$preset['format']])) ?>"
+                                     data-fields="<?= $a(implode(' ', array_keys($preset['fields']))) ?>"
+                                     <?= ($definition['channel'] ?? '') === $key ? '' : 'hidden' ?>>
+                                    <strong><?= $e(__($preset['label'])) ?></strong>
+                                    <p><?= $e(__($preset['description'])) ?></p>
+                                    <p><?= $e($preset['direct_formats']
+                                        ? __('Target file formats include %1. Other formats are for review or custom imports.', strtoupper(implode(', ', $preset['direct_formats'])))
+                                        : ($preset['support'] === 'api'
+                                            ? (($preset['purpose'] ?? '') === 'listing'
+                                                ? __('Creation requires manual approval. Set a quantity cap and review seller settings below.')
+                                                : __('Existing listings only. Choose JSON Lines, map quantity, then configure a separate API connection.'))
+                                            : ($preset['support'] === 'custom'
+                                            ? __('Custom layout. Confirm the import contract with the recipient.')
+                                            : __('Starter layout. Confirm category, currency and field requirements with your destination.')))) ?></p>
+                                    <?php if (isset($preset['source'])): ?>
+                                        <p><?= $e($destinationKinds[$preset['kind']]) ?>
+                                            <?= $preset['currency'] !== '' ? $e(' · ' . $preset['currency']) : '' ?>
+                                            · <a data-guide href="<?= $escaper->escapeUrl($preset['source']) ?>" target="_blank"
+                                                 referrerpolicy="no-referrer" rel="noopener noreferrer"><?= $e(__('Destination guide')) ?></a>
+                                        </p>
+                                    <?php endif; ?>
+                                    <?php if (isset($preset['fields']['cost_of_goods_sold'])): ?>
+                                        <p><?= $e(__('This file contains private product costs. Restrict access to its download link.')) ?></p>
+                                    <?php endif; ?>
+                                    <small><?= $e(__('Required fields include %1.', implode(', ', $preset['required']))) ?></small>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+                        <details class="kkfeed-section">
+                            <summary><?= $e(__('Custom output layout')) ?></summary>
+                            <label for="kkfeed-layout"><?= $e(__('Leave blank to use the preset. Map canonical fields to column or element names as JSON.')) ?></label>
+                            <textarea id="kkfeed-layout" name="definition[layout]" rows="4" maxlength="20000"
+                                placeholder='{"fields":{"id":"sku","title":"name"}}'><?= $e($definition['layout']) ?></textarea>
+                        </details>
+                        <details class="kkfeed-section" open>
+                            <summary><?= $e(__('Catalog filters and safeguards')) ?></summary>
+                            <div class="kkfeed-grid">
+                                <?php foreach ($inputs as $key => $label): ?>
+                                    <div class="kkfeed-field">
+                                        <label for="kkfeed-<?= $a($key) ?>"><?= $e($label) ?></label>
+                                        <input id="kkfeed-<?= $a($key) ?>" name="definition[<?= $a($key) ?>]"
+                                               <?= in_array($key, ['min_price','max_price','sku_prefix','category_ids'], true) ? 'type="text"' : 'type="number" min="0" step="1"' ?>
+                                               value="<?= $a($definition[$key] ?? '') ?>"/>
+                                    </div>
+                                <?php endforeach; ?>
+                                <?php foreach ([
+                                    'condition_confirmed' => [__('I verified that the new condition fallback is accurate'), $yesNo],
+                                    'limit_to_salable' => [__('Limit marketplace quantity to Magento salable stock'), $yesNo],
+                                    'repair_enabled' => [__('Repair supported validation errors before export'), $yesNo],
+                                    'attribution_enabled' => [__('Track consented clicks and orders'), $yesNo],
+                                    'strict' => [__('Block publication on any audit error'), $yesNo],
+                                    'identifier_policy' => [__('Identifier policy'), ['warn' => __('Use channel checks'), 'require' => __('Require GTIN or brand and MPN')]],
+                                ] as $key => [$label, $options]): ?>
+                                    <div class="kkfeed-field">
+                                        <label for="kkfeed-<?= $a($key) ?>"><?= $e($label) ?></label>
+                                        <select id="kkfeed-<?= $a($key) ?>" name="definition[<?= $a($key) ?>]">
+                                            <?php foreach ($options as $value => $option): ?>
+                                                <option value="<?= $a($value) ?>" <?= (string)($definition[$key] ?? 0) === (string)$value ? 'selected' : '' ?>><?= $e($option) ?></option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                    </div>
+                                <?php endforeach; ?>
+                            </div>
+                            <p class="kkfeed-hint"><?= $e(__('Repairs affect the exported row only. Inspect the audit report for corrected fields. Attribution requires HTTPS, deployment configuration and storefront consent. Signed links appear in saved runs.')) ?></p>
+                            <p class="kkfeed-hint"><?= $e(__('A blocked run keeps the last verified publication. Removal limits use the previous catalog. Price and stock limits use matched offers.')) ?></p>
+                        </details>
+                        <div class="kkfeed-field" data-listing-source <?= str_ends_with($definition['channel'] ?? '', '_sync') ? '' : 'hidden' ?>>
+                            <label for="kkfeed-listing-source"><?= $e(__('Update verified listings from this seller connection')) ?></label>
+                            <input id="kkfeed-listing-source" name="definition[listing_source]" maxlength="48"
+                                   value="<?= $a($definition['listing_source'] ?? '') ?>"/>
+                            <p class="kkfeed-hint"><?= $e(__('Optional. Supply the connection name and clear the marketplace ID mapping to import only active listings created for this seller and store.')) ?></p>
+                        </div>
+                        <details class="kkfeed-section" data-listing-options <?= str_ends_with($definition['channel'] ?? '', '_listing') ? '' : 'hidden' ?>>
+                            <summary><?= $e(__('New listing attributes and seller policies')) ?></summary>
+                            <p><?= $e(__('New listings use in-stock products, strict checks, a salable quantity cap and manual approval. Map quantity to a whole-unit cap and check each seller command after approval.')) ?></p>
+                            <label for="kkfeed-listing-options"><?= $e(__('Listing JSON by default, mapped category ID or SKU. Leave credentials in the deployment configuration.')) ?></label>
+                            <textarea id="kkfeed-listing-options" name="definition[listing_data]" maxlength="262144" rows="8"
+                                placeholder='{"defaults":{},"categories":{},"skus":{}}'><?= $e($definition['listing_data'] ?? '') ?></textarea>
+                            <p class="kkfeed-hint"><?= $e(__('Use {{color}} or {{size}} to insert values from the approved row. SKU settings take precedence over category settings.')) ?></p>
+                        </details>
+                        <?php require __DIR__ . '/enrichment.phtml'; ?>
+                        <?php require __DIR__ . '/campaign.phtml'; ?>
+                        <?php if (isset($data['performance']) && $canPublish && $canManage): ?>
+                            <details>
+                                <summary><?= $e(__('Attributed orders over the last 30 click days')) ?></summary>
+                                <?php if ($stats = $data['performance']): ?>
+                                    <p><?= $e(__('%1 deduplicated clicks from %2 to %3 UTC, store view %4.',
+                                        $stats['deduplicated_clicks'], $stats['first_click_day_utc'],
+                                        $stats['last_click_day_utc'], $stats['store_id'])) ?></p>
+                                    <?php foreach ($stats['by_base_currency'] as $currency => $totals): ?>
+                                        <p><?= $e(__('%1 orders · Net merchandise revenue %2 %3 · Gross profit %4',
+                                            $totals['orders'], $totals['net_merchandise_revenue'], $currency,
+                                            $totals['gross_profit'] === null ? __('Missing cost data')
+                                                : $totals['gross_profit'] . ' ' . $currency)) ?></p>
+                                    <?php endforeach; ?>
+                                    <p><?= $e(__('Supply measured ad spend to kramkit:feed:attribution for ROAS and profit after ad spend.')) ?></p>
+                                <?php else: ?>
+                                    <p><?= $e(__('The attribution report is unavailable. Check the module database schema.')) ?></p>
+                                <?php endif; ?>
+                            </details>
+                        <?php endif; ?>
+                        <?= /* @noEscape */ $block->getChildHtml('builder') ?>
+                        <?php require __DIR__ . '/columns.phtml'; ?>
+                        <div class="kkfeed-field">
+                            <label for="kkfeed-preview-sku"><?= $e(__('Preview one SKU (optional)')) ?></label>
+                            <input id="kkfeed-preview-sku" name="preview_sku" maxlength="64"
+                                   value="<?= $a($preview['sku'] ?? '') ?>"/>
+                            <p class="kkfeed-hint"><?= $e(__('Leave blank for a 50-product sample. This lookup never changes the saved filters.')) ?></p>
+                        </div>
+                    </fieldset>
+                    <?php if ($canManage): ?>
+                        <div class="kkfeed-actions">
+                            <button class="action-primary" type="submit" name="action" value="save"><?= $e(__('Save profile')) ?></button>
+                            <button class="action-secondary" type="submit" name="action" value="preview" data-kk-live-preview><?= $e(__('Preview')) ?></button>
+                            <button class="action-secondary" type="submit" name="action" value="copy"><?= $e(__('Save as copy')) ?></button>
+                        </div>
+                    <?php endif; ?>
+                </form>
+            </section>
+
+            <?php if ($canManage): ?>
+                <details class="kkfeed-card kkfeed-section">
+                    <summary><?= $e(__('Transfer profiles and restore settings')) ?></summary>
+                    <?php if ($id): ?>
+                        <label for="kkfeed-export"><?= $e(__('Saved profile JSON without private URLs and connection settings')) ?></label>
+                        <textarea id="kkfeed-export" readonly rows="5"><?= $e(json_encode($data['saved'], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)) ?></textarea>
+                    <?php endif; ?>
+                    <form method="post" action="<?= $url('kramkitfeed/profile/save') ?>">
+                        <input type="hidden" name="form_key" value="<?= $a($block->getFormKey()) ?>"/>
+                        <label for="kkfeed-import"><?= $e(__('Paste profile JSON to create a manual copy. Verify the store and product condition before publishing.')) ?></label>
+                        <textarea id="kkfeed-import" name="config" rows="4" required></textarea>
+                        <button class="action-secondary" name="action" value="import"><?= $e(__('Import as a new profile')) ?></button>
+                    </form>
+                    <?php if (count($data['versions']) > 1): ?>
+                        <form method="post" action="<?= $url('kramkitfeed/profile/task') ?>">
+                            <input type="hidden" name="form_key" value="<?= $a($block->getFormKey()) ?>"/>
+                            <input type="hidden" name="id" value="<?= $a($id) ?>"/>
+                            <input type="hidden" name="revision" value="<?= $a($revision) ?>"/>
+                            <select name="target" aria-label="<?= $a(__('Saved revisions')) ?>">
+                                <?php foreach (array_slice($data['versions'], 1) as $version): ?>
+                                    <option value="<?= $a($version['revision']) ?>"><?= $e(__('#%1 · %2 UTC', $version['revision'], $version['created_at'])) ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                            <label><input type="checkbox" name="confirm" value="1" required/> <?= $e(__('Restore settings and schedule as a new revision. A scope change disconnects the private URL.')) ?></label>
+                            <button class="action-secondary" name="action" value="restore"><?= $e(__('Restore settings')) ?></button>
+                        </form>
+                    <?php endif; ?>
+                </details>
+            <?php endif; ?>
+            <?php if ($preview !== null): ?>
+                <section class="kkfeed-card" aria-labelledby="kkfeed-preview-title">
+                    <div class="kkfeed-card-head">
+                        <div><div class="kkfeed-kicker"><?= $e(__('Unsaved preview')) ?></div>
+                            <h2 id="kkfeed-preview-title"><?= $e(__('Catalog preview')) ?></h2></div>
+                    </div>
+                    <p class="kkfeed-muted"><?= $e(__('Run a full audit to find duplicates outside this sample.')) ?></p>
+                    <?php if (!empty($preview['reason'])): ?>
+                        <p><?= $e($preview['reason']) ?></p>
+                    <?php endif; ?>
+                    <div class="kkfeed-metrics">
+                        <?php foreach ($counts as $key => $label): ?>
+                            <div class="kkfeed-metric kkfeed-metric-<?= $a($key) ?>">
+                                <span><?= $e($label) ?></span><strong><?= $e((int)($preview['counts'][$key] ?? 0)) ?></strong>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                    <?php if (!empty($preview['output'])): ?>
+                        <details><summary><?= $e(__('Sample file with up to three eligible offers')) ?></summary>
+                            <pre class="kkfeed-output"><?= $e($preview['output']) ?></pre>
+                        </details>
+                    <?php endif; ?>
+                    <?php if (!empty($preview['samples'])): ?>
+                        <div class="kkfeed-samples">
+                            <?php foreach ($preview['samples'] as $sample): ?>
+                                <article class="kkfeed-sample">
+                                    <div class="kkfeed-sample-head">
+                                        <strong><?= $e($sample['sku'] ?? '') ?></strong>
+                                        <span class="kkfeed-badge"><?= $e($block->statusLabel((string)($sample['status'] ?? ''))) ?></span>
+                                        <?php if ($block->canEditProduct() && !empty($sample['entity_id'])): ?>
+                                            <a href="<?= $url('catalog/product/edit', ['id' => (int)$sample['entity_id']]) ?>"><?= $e(__('Edit product')) ?></a>
+                                        <?php endif; ?>
+                                    </div>
+                                    <?php if (!empty($sample['issues'])): ?>
+                                        <ul class="kkfeed-issues">
+                                            <?php foreach ($sample['issues'] as $issue): ?>
+                                                <li><strong><?= $e($block->statusLabel((string)($issue['severity'] ?? ''))) ?></strong> · <?= $e($issue['message'] ?? '') ?></li>
+                                            <?php endforeach; ?>
+                                        </ul>
+                                    <?php endif; ?>
+                                    <?php if (!empty($sample['row'])): ?>
+                                        <details class="kkfeed-row">
+                                            <summary><?= $e(__('Offer fields')) ?></summary>
+                                            <dl>
+                                                <?php foreach ($sample['row'] as $field => $value): ?>
+                                                    <div><dt><?= $e($block->fieldLabel((string)$field)) ?></dt><dd><?= $e($value) ?></dd></div>
+                                                <?php endforeach; ?>
+                                            </dl>
+                                        </details>
+                                    <?php endif; ?>
+                                </article>
+                            <?php endforeach; ?>
+                        </div>
+                    <?php endif; ?>
+                </section>
+            <?php endif; ?>
+
+            <?php if ($id): ?>
+                <section class="kkfeed-card" aria-labelledby="kkfeed-operations-title">
+                    <div class="kkfeed-card-head">
+                        <div><div class="kkfeed-kicker"><?= $e(__('Saved profile')) ?></div>
+                            <h2 id="kkfeed-operations-title"><?= $e(__('Run and publication')) ?></h2></div>
+                    </div>
+                    <?php if ($canManage && $canPublish && $block->allowed('listings')
+                        && str_ends_with($data['saved']['channel'] ?? '', '_listing')): ?>
+                        <?php require __DIR__ . '/listings.phtml'; ?>
+                    <?php elseif ($canPublish): ?>
+                        <details class="kkfeed-section">
+                            <summary><?= $e(__('Remote delivery and channel status')) ?></summary>
+                            <?php if ($data['remoteError']): ?>
+                                <p><?= $e($data['remoteError']) ?></p>
+                            <?php elseif (!$data['connections']): ?>
+                                <p><?= $e(__('No connections are enabled for this profile. Configure a server-side connection before using automatic delivery.')) ?></p>
+                            <?php endif; ?>
+                            <?php foreach ($data['connections'] as $connection): ?>
+                                <h3><?= $e($connection['name']) ?> · <?= $e($connection['type']) ?> · <?= $e($connection['state']) ?></h3>
+                                <p><?= $e($connection['automatic'] ? __('Automatic') : __('Manual')) ?> · <?= $e($connection['updated_at'] ?? '') ?> <?= $e($connection['error_code'] ?? '') ?></p>
+                                <?php foreach ($connection['counts'] as $state => $count): ?>
+                                    <span class="kkfeed-badge"><?= $e($state) ?> · <?= $e($count) ?></span>
+                                <?php endforeach; ?>
+                                <?php foreach ($connection['errors'] as $item): ?>
+                                    <p><?= $e($item['sku']) ?> · <?= $e($item['state']) ?> · <?= $e($item['error_code']) ?> · <?= $e($item['retry_at'] ?? '') ?></p>
+                                <?php endforeach; ?>
+                            <?php endforeach; ?>
+                        </details>
+                    <?php endif; ?>
+                    <?php if ($canManage && $profile['published_id']): ?>
+                        <details class="kkfeed-section" data-mage-init='{"KramKit_ProductFeed/js/campaign":{}}'>
+                            <summary><?= $e(__('Campaign performance and title experiments')) ?></summary>
+                            <p><?= $e(__('Compare the groups assigned in publication #%1. Leave the box empty to see group sizes.', $profile['published_id'])) ?></p>
+                            <div class="kkfeed-field">
+                                <label for="kkfeed-metrics"><?= $e(__('Aggregate metrics CSV by SKU (optional)')) ?></label>
+                                <textarea id="kkfeed-metrics" rows="5" maxlength="2097152" spellcheck="false" autocomplete="off"
+                                          placeholder="sku,impressions,clicks,revenue,spend,currency&#10;EXAMPLE-1,400,15,100,25,EUR"></textarea>
+                            </div>
+                            <p class="kkfeed-hint"><?= $e(__('Use a single reporting period. Include only aggregate metrics, up to 2 MiB. Magento calculates this report without saving the pasted data.')) ?></p>
+                            <button type="button" class="action-secondary" data-profile="<?= $a($id) ?>"
+                                    data-publication="<?= $a($profile['published_id']) ?>"
+                                    data-url="<?= $url('kramkitfeed/profile/preview') ?>"><?= $e(__('Compare performance')) ?></button>
+                            <div aria-live="polite"></div>
+                        </details>
+                    <?php endif; ?>
+                    <?php if ($canManage && $block->canViewOrders()): ?>
+                        <details class="kkfeed-section" data-mage-init='{"KramKit_ProductFeed/js/priorities":{}}'>
+                            <summary><?= $e(__('Priority fixes by sales')) ?></summary>
+                            <p><?= $e(__('View up to 25 affected SKUs, errors first, ranked by invoiced merchandise less discounts and refunds for orders placed in the last 30 full UTC days.')) ?></p>
+                            <button type="button" class="action-secondary" data-profile="<?= $a($id) ?>"
+                                data-url="<?= $url('kramkitfeed/profile/preview') ?>"><?= $e(__('Calculate priorities')) ?></button>
+                            <div aria-live="polite"></div>
+                        </details>
+                    <?php endif; ?>
+                    <div class="kkfeed-state">
+                        <?php if (!empty($profile['queued'])): ?>
+                            <p><?= $e(__('Queued operation')) ?> <strong><?= $e($block->statusLabel((string)$profile['queued'])) ?></strong></p>
+                        <?php endif; ?>
+                        <p><?= $e(__('Next scheduled run')) ?> <strong><?= $e(!empty($profile['next_run']) ? $profile['next_run'] . ' UTC' : __('Not scheduled')) ?></strong></p>
+                        <p><?= $e(__('Published snapshot')) ?> <strong><?= $e(!empty($profile['published_id']) ? '#' . $profile['published_id'] : __('None')) ?></strong></p>
+                        <p><?= $e(__('Private URL')) ?> <strong><?= $e(!empty($profile['has_url']) ? __('Active') : __('Not created')) ?></strong></p>
+                    </div>
+                    <div class="kkfeed-actions">
+                        <?php foreach ([
+                            'audit' => [__('Queue audit'), $canRun],
+                            'generate' => [__('Queue generation'), $canRun],
+                            'rotate' => [!empty($profile['has_url']) ? __('Rotate URL') : __('Create URL'), $canPublish && !empty($profile['published_id'])],
+                            'revoke' => [__('Revoke URL'), $canPublish && !empty($profile['has_url'])],
+                            'delete' => [__('Delete profile'), $canDelete],
+                        ] as $action => [$label, $allowed]): ?>
+                            <?php if (!$allowed) { continue; } ?>
+                            <?php if (in_array($action, ['rotate', 'delete'], true)): ?>
+                                <details class="kkfeed-confirm">
+                                    <summary class="action-secondary"><?= $e($label) ?></summary>
+                            <?php endif; ?>
+                            <form method="post" action="<?= $url('kramkitfeed/profile/task') ?>">
+                                <input type="hidden" name="form_key" value="<?= $a($block->getFormKey()) ?>"/>
+                                <input type="hidden" name="id" value="<?= $a($id) ?>"/>
+                                <input type="hidden" name="revision" value="<?= $a($revision) ?>"/>
+                                <input type="hidden" name="action" value="<?= $a($action) ?>"/>
+                                <?php if (in_array($action, ['rotate', 'delete'], true)): ?>
+                                    <label class="kkfeed-check">
+                                        <input type="checkbox" name="confirm" value="1" required/>
+                                        <?= $e($action === 'rotate' ? (!empty($profile['has_url']) ? __('I understand the previous URL will stop working.') : __('I understand this creates a private feed URL.')) : __('I understand this deletes the profile.')) ?>
+                                    </label>
+                                <?php endif; ?>
+                                <button type="submit" class="<?= $action === 'generate' ? 'action-primary' : 'action-secondary' ?>"><?= $e($label) ?></button>
+                            </form>
+                            <?php if (in_array($action, ['rotate', 'delete'], true)): ?>
+                                </details>
+                            <?php endif; ?>
+                        <?php endforeach; ?>
+                    </div>
+                    <p class="kkfeed-hint"><?= $e(__('Operations use the saved revision. Save changes before queuing a run.')) ?></p>
+                </section>
+
+                <section class="kkfeed-card" aria-labelledby="kkfeed-history-title">
+                    <div class="kkfeed-card-head">
+                        <div><div class="kkfeed-kicker"><?= $e(__('Activity')) ?></div>
+                            <h2 id="kkfeed-history-title"><?= $e(__('Run history')) ?></h2></div>
+                    </div>
+                    <?php if (empty($data['runs'])): ?>
+                        <p class="kkfeed-muted"><?= $e(__('No runs recorded for this profile.')) ?></p>
+                    <?php else: ?>
+                        <?php
+                        $trend = array_reverse(array_slice(array_filter($data['runs'], static fn($row) =>
+                            isset($row['summary']['counts']) && ($row['summary']['store_id'] ?? 0) === $data['saved']['store_id']
+                            && ($row['summary']['channel'] ?? '') === $data['saved']['channel']
+                        ), 0, 10));
+                        ?>
+                        <?php if (count($trend) > 1): ?>
+                            <?php $peak = max(1, ...array_map(static fn($row) => $row['summary']['counts']['eligible'], $trend)); ?>
+                            <details class="kkfeed-section" open>
+                                <summary><?= $e(__('Offer and issue trends for this store and channel')) ?></summary>
+                                <div class="kkfeed-trend">
+                                    <table>
+                                        <thead><tr>
+                                            <th><?= $e(__('Run')) ?></th><th><?= $e(__('Eligible offers')) ?></th>
+                                            <th><?= $e(__('Errors')) ?></th><th><?= $e(__('Warnings')) ?></th>
+                                        </tr></thead>
+                                        <tbody>
+                                        <?php foreach ($trend as $snapshot): ?>
+                                            <?php $totals = $snapshot['summary']['counts']; ?>
+                                            <tr>
+                                                <th scope="row">#<?= $a($snapshot['id']) ?> · <?= $e($block->statusLabel($snapshot['status'])) ?></th>
+                                                <td>
+                                                    <meter max="<?= $a($peak) ?>" value="<?= $a($totals['eligible']) ?>"
+                                                        aria-label="<?= $a(__('Eligible offers')) ?>"></meter>
+                                                    <?= $e($totals['eligible']) ?>
+                                                </td>
+                                                <td><?= $e($totals['errors']) ?></td>
+                                                <td><?= $e($totals['warnings']) ?></td>
+                                            </tr>
+                                        <?php endforeach; ?>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </details>
+                        <?php endif; ?>
+                        <div class="kkfeed-runs">
+                            <?php foreach ($data['runs'] as $run): ?>
+                                <?php $summary = $run['summary'] ?? []; $status = (string)($run['status'] ?? ''); ?>
+                                <article class="kkfeed-run">
+                                    <div class="kkfeed-sample-head">
+                                        <strong><?= $e(__('Run #%1', (int)$run['id'])) ?></strong>
+                                        <span class="kkfeed-badge kkfeed-status-<?= $a(in_array($status, ['published','blocked','audited','failed','running'], true) ? $status : 'unknown') ?>"><?= $e($block->statusLabel($status)) ?></span>
+                                        <span class="kkfeed-muted"><?= $e($run['started_at'] ?? '') ?> UTC</span>
+                                    </div>
+                                    <?php if (!empty($summary['counts'])): ?>
+                                        <p><?= $e(__('Revision %1 · %2 scanned · %3 eligible (%4%) · %5 rejected · %6 errors · %7 warnings',
+                                            $run['revision'], $summary['counts']['scanned'], $summary['counts']['eligible'],
+                                            $summary['coverage'], $summary['counts']['rejected'], $summary['counts']['errors'],
+                                            $summary['counts']['warnings'])) ?></p>
+                                        <?php if (!empty($summary['counts']['repaired_offers'])): ?>
+                                            <p><?= $e(__('%1 offers corrected, including %2 that passed after repair.',
+                                                $summary['counts']['repaired_offers'], $summary['counts']['rescued_offers'])) ?></p>
+                                        <?php endif; ?>
+                                        <p><?= $e(__('%1 variants · %2 in stock · %3 out of stock',
+                                            $summary['counts']['variants'], $summary['counts']['in_stock'],
+                                            $summary['counts']['out_of_stock'])) ?></p>
+                                    <?php endif; ?>
+                                    <?php if (isset($summary['comparison'])): ?>
+                                        <?php $diff = $summary['comparison']; ?>
+                                        <p><?= $e(__('%1 previous · %2 added · %3 removed · %4 updated · %5 large price changes · %6 stock changes · %7 currency changes',
+                                            $diff['previous'], $diff['added'], $diff['removed'], $diff['updated'], $diff['large_price'], $diff['stock'], $diff['currency'])) ?></p>
+                                        <?php if (!$diff['exact']): ?><small><?= $e(__('No previous SKU snapshot. Changes are based on counts.')) ?></small><?php endif; ?>
+                                    <?php endif; ?>
+                                    <?php if (!empty($summary['supplement']['rows'])): ?>
+                                        <?php $join = $summary['supplement']; ?>
+                                        <p><?= $e(__('Supplement · %1 matched · %2 updated · %3 unused', $join['matched'], $join['changed'], $join['unused'])) ?></p>
+                                    <?php endif; ?>
+                                    <?php if (!empty($summary['quality']['offers'])): ?>
+                                        <details>
+                                            <summary><?= $e(__('Valid values by field')) ?></summary>
+                                            <ul class="kkfeed-coverage">
+                                                <?php foreach ($summary['quality']['valid'] as $field => $valid): ?>
+                                                    <li><?= $e(__('%1 · %2 of %3 (%4%)', $field, $valid, $summary['quality']['offers'], round(100 * $valid / $summary['quality']['offers'], 1))) ?></li>
+                                                <?php endforeach; ?>
+                                            </ul>
+                                        </details>
+                                    <?php endif; ?>
+                                    <?php if ($canPublish && $status === 'review'): ?>
+                                        <form method="post" action="<?= $url('kramkitfeed/profile/task') ?>">
+                                            <input type="hidden" name="form_key" value="<?= $a($block->getFormKey()) ?>"/>
+                                            <input type="hidden" name="id" value="<?= $a($id) ?>"/>
+                                            <input type="hidden" name="revision" value="<?= $a($revision) ?>"/>
+                                            <input type="hidden" name="target" value="<?= $a((int)$run['id']) ?>"/>
+                                            <label><input type="checkbox" name="confirm" value="1" required/> <?= $e(__('I reviewed the file and its changes. Only the latest valid candidate can be approved within 24 hours.')) ?></label>
+                                            <button class="action-primary" name="action" value="approve"><?= $e(__('Approve and publish')) ?></button>
+                                            <button class="action-secondary" name="action" value="decline"><?= $e(__('Decline candidate')) ?></button>
+                                        </form>
+                                    <?php endif; ?>
+                                    <?php if ($canPublish && $status === 'published' && isset($summary['feed_hash']) && (int)$profile['published_id'] !== (int)$run['id']
+                                        && !array_diff_assoc(array_intersect_key($data['saved'], array_flip(['store_id','channel','format'])), $summary)): ?>
+                                        <form method="post" action="<?= $url('kramkitfeed/profile/task') ?>">
+                                            <input type="hidden" name="form_key" value="<?= $a($block->getFormKey()) ?>"/>
+                                            <input type="hidden" name="id" value="<?= $a($id) ?>"/>
+                                            <input type="hidden" name="revision" value="<?= $a($revision) ?>"/>
+                                            <input type="hidden" name="current" value="<?= $a($profile['published_id']) ?>"/>
+                                            <input type="hidden" name="target" value="<?= $a($run['id']) ?>"/>
+                                            <label><input type="checkbox" name="confirm" value="1" required/> <?= $e(__('Replace the current file and pause the schedule until the profile is saved.')) ?></label>
+                                            <button class="action-secondary" name="action" value="rollback"><?= $e(__('Restore this publication')) ?></button>
+                                        </form>
+                                    <?php endif; ?>
+                                    <?php if (!empty($summary['reason'])): ?><p><?= $e($summary['reason']) ?></p><?php endif; ?>
+                                    <?php if (!empty($summary['codes'])): ?>
+                                        <details class="kkfeed-row">
+                                            <summary><?= $e(__('Review issues and exclusions')) ?></summary>
+                                            <?php foreach ($summary['codes'] as $code => $total): ?>
+                                                <?php $example = $summary['examples'][$code] ?? []; ?>
+                                                <div class="kkfeed-finding">
+                                                    <strong><?= $e($total) ?> × <?= $e($block->statusLabel($example['severity'] ?? '')) ?></strong>
+                                                    <code><?= $e($code) ?></code>
+                                                    <span><?= $e($example['message'] ?? '') ?></span>
+                                                    <?php if ($block->canEditProduct() && !empty($example['entity_id'])): ?>
+                                                        <a href="<?= $url('catalog/product/edit', ['id' => (int)$example['entity_id']]) ?>"><?= $e(__('Edit example SKU %1', $example['sku'])) ?></a>
+                                                    <?php endif; ?>
+                                                </div>
+                                            <?php endforeach; ?>
+                                        </details>
+                                    <?php endif; ?>
+                                    <?php if ($canDownload): ?>
+                                        <div class="kkfeed-actions">
+                                            <?php if (isset($summary['comparison'])): ?>
+                                                <a href="<?= $url('kramkitfeed/profile/download', ['run' => (int)$run['id'], 'kind' => 'changes']) ?>"><?= $e(__('Download changes')) ?></a>
+                                            <?php endif; ?>
+                                            <?php if (in_array($status, ['published', 'review'], true)): ?>
+                                                <a href="<?= $url('kramkitfeed/profile/download', ['run' => (int)$run['id'], 'kind' => 'feed']) ?>"><?= $e(__('Download feed')) ?></a>
+                                                <a href="<?= $url('kramkitfeed/profile/download', ['run' => (int)$run['id'], 'kind' => 'feed', 'compression' => 'gzip']) ?>"><?= $e(__('Download GZIP')) ?></a>
+                                            <?php endif; ?>
+                                            <?php if (in_array($status, ['published', 'blocked', 'audited', 'review', 'declined', 'unchanged'], true)): ?>
+                                                <a href="<?= $url('kramkitfeed/profile/download', ['run' => (int)$run['id'], 'kind' => 'report']) ?>"><?= $e(__('Download report')) ?></a>
+                                            <?php endif; ?>
+                                        </div>
+                                    <?php endif; ?>
+                                </article>
+                            <?php endforeach; ?>
+                        </div>
+                    <?php endif; ?>
+                </section>
+            <?php endif; ?>
+        </main>
+    </div>
+</div>

@@ -1,0 +1,178 @@
+<?xml version="1.0"?>
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="kramkit_feed_profile" resource="default" engine="innodb" comment="Catalog Feed Profiles">
+        <column xsi:type="int" name="id" unsigned="true" nullable="false" identity="true" comment="Profile ID"/>
+        <column xsi:type="int" name="revision" unsigned="true" nullable="false" comment="Revision"/>
+        <column xsi:type="mediumtext" name="definition" nullable="false" comment="Profile JSON"/>
+        <column xsi:type="varchar" name="queued" length="12" nullable="true" comment="Requested Action"/>
+        <column xsi:type="datetime" name="next_run" nullable="true" comment="Next Scheduled Run UTC"/>
+        <column xsi:type="int" name="published_id" unsigned="true" nullable="true" comment="Last Published Run ID"/>
+        <column xsi:type="varchar" name="access_hash" length="64" nullable="true" comment="Fetch Token Hash"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="id"/></constraint>
+    </table>
+    <table name="kramkit_feed_run" resource="default" engine="innodb" comment="Product Feed Generation and Audit History">
+        <column xsi:type="int" name="id" unsigned="true" nullable="false" identity="true" comment="Run ID"/>
+        <column xsi:type="int" name="profile_id" unsigned="true" nullable="false" comment="Profile ID"/>
+        <column xsi:type="int" name="revision" unsigned="true" nullable="false" comment="Profile Revision"/>
+        <column xsi:type="varchar" name="mode" length="12" nullable="false" comment="Operation"/>
+        <column xsi:type="varchar" name="status" length="12" nullable="false" comment="Run Status"/>
+        <column xsi:type="datetime" name="started_at" nullable="false" comment="Start UTC"/>
+        <column xsi:type="datetime" name="finished_at" nullable="true" comment="Finish UTC"/>
+        <column xsi:type="mediumtext" name="summary" nullable="true" comment="Run Summary JSON"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="id"/></constraint>
+        <constraint xsi:type="foreign" referenceId="KRAMKIT_FEED_RUN_PROFILE_ID_KRAMKIT_FEED_PROFILE_ID" table="kramkit_feed_run" column="profile_id" referenceTable="kramkit_feed_profile" referenceColumn="id" onDelete="CASCADE"/>
+        <index referenceId="KRAMKIT_FEED_RUN_PROFILE_ID_ID" indexType="btree">
+            <column name="profile_id"/>
+            <column name="id"/>
+        </index>
+    </table>
+    <table name="kramkit_feed_revision" resource="default" engine="innodb" comment="Feed Profile Revisions">
+        <column xsi:type="int" name="profile_id" unsigned="true" nullable="false" comment="Profile Id"/>
+        <column xsi:type="int" name="revision" unsigned="true" nullable="false" comment="Revision"/>
+        <column xsi:type="mediumtext" name="definition" nullable="false" comment="Definition"/>
+        <column xsi:type="datetime" name="created_at" nullable="false" comment="Created At"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="profile_id"/><column name="revision"/></constraint>
+        <constraint xsi:type="foreign" referenceId="KRAMKIT_FEED_REVISION_PROFILE_ID_KRAMKIT_FEED_PROFILE_ID" table="kramkit_feed_revision" column="profile_id" referenceTable="kramkit_feed_profile" referenceColumn="id" onDelete="CASCADE"/>
+    </table>
+    <table name="kramkit_feed_remote" resource="default" engine="innodb" comment="Feed Connection State">
+        <column xsi:type="bigint" name="id" unsigned="true" nullable="false" identity="true" comment="Id"/>
+        <column xsi:type="int" name="profile_id" unsigned="true" nullable="false" comment="Profile Id"/>
+        <column xsi:type="varchar" name="name" length="48" nullable="false" comment="Name"/>
+        <column xsi:type="varchar" name="fingerprint" length="64" nullable="false" comment="Fingerprint"/>
+        <column xsi:type="int" name="staged_run_id" unsigned="true" nullable="true" comment="Staged Run Id"/>
+        <column xsi:type="int" name="uploaded_run_id" unsigned="true" nullable="true" comment="Uploaded Run Id"/>
+        <column xsi:type="varchar" name="state" length="24" nullable="false" default="ready" comment="State"/>
+        <column xsi:type="varchar" name="error_code" length="64" nullable="true" comment="Error Code"/>
+        <column xsi:type="smallint" name="attempts" unsigned="true" nullable="false" default="0" comment="Attempts"/>
+        <column xsi:type="datetime" name="retry_at" nullable="true" comment="Retry At"/>
+        <column xsi:type="datetime" name="updated_at" nullable="true" comment="Updated At"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="id"/></constraint>
+        <constraint xsi:type="foreign" referenceId="KRAMKIT_FEED_REMOTE_PROFILE_ID_KRAMKIT_FEED_PROFILE_ID" table="kramkit_feed_remote" column="profile_id" referenceTable="kramkit_feed_profile" referenceColumn="id" onDelete="CASCADE"/>
+        <constraint xsi:type="unique" referenceId="KRAMKIT_FEED_REMOTE_PROFILE_ID_NAME_FINGERPRINT"><column name="profile_id"/><column name="name"/><column name="fingerprint"/></constraint>
+    </table>
+    <table name="kramkit_feed_remote_item" resource="default" engine="innodb" comment="Remote Product Status">
+        <column xsi:type="bigint" name="remote_id" unsigned="true" nullable="false" comment="Remote Id"/>
+        <column xsi:type="varchar" name="sku_hash" length="64" nullable="false" comment="Sku Hash"/>
+        <column xsi:type="varchar" name="sku" length="255" nullable="false" comment="Sku"/>
+        <column xsi:type="int" name="run_id" unsigned="true" nullable="false" comment="Run Id"/>
+        <column xsi:type="varchar" name="desired_hash" length="64" nullable="false" comment="Desired Hash"/>
+        <column xsi:type="mediumtext" name="payload" nullable="false" comment="Payload"/>
+        <column xsi:type="varchar" name="applied_hash" length="64" nullable="true" comment="Applied Hash"/>
+        <column xsi:type="varchar" name="submitted_hash" length="64" nullable="true" comment="Submitted Hash"/>
+        <column xsi:type="varchar" name="handle" length="255" nullable="true" comment="Handle"/>
+        <column xsi:type="varchar" name="state" length="24" nullable="false" default="queued" comment="State"/>
+        <column xsi:type="varchar" name="error_code" length="64" nullable="true" comment="Error Code"/>
+        <column xsi:type="smallint" name="attempts" unsigned="true" nullable="false" default="0" comment="Attempts"/>
+        <column xsi:type="datetime" name="retry_at" nullable="true" comment="Retry At"/>
+        <column xsi:type="datetime" name="applied_at" nullable="true" comment="Applied At"/>
+        <column xsi:type="datetime" name="observed_at" nullable="true" comment="Observed At"/>
+        <column xsi:type="mediumtext" name="observation" nullable="true" comment="Observation"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="remote_id"/><column name="sku_hash"/></constraint>
+        <constraint xsi:type="foreign" referenceId="KRAMKIT_FEED_REMOTE_ITEM_REMOTE_ID_KRAMKIT_FEED_REMOTE_ID" table="kramkit_feed_remote_item" column="remote_id" referenceTable="kramkit_feed_remote" referenceColumn="id" onDelete="CASCADE"/>
+        <index referenceId="KRAMKIT_FEED_REMOTE_ITEM_REMOTE_ID_RUN_ID_STATE_RETRY_AT" indexType="btree"><column name="remote_id"/><column name="run_id"/><column name="state"/><column name="retry_at"/></index>
+        <index referenceId="KRAMKIT_FEED_REMOTE_ITEM_REMOTE_ID_HANDLE" indexType="btree"><column name="remote_id"/><column name="handle"/></index>
+    </table>
+    <table name="kramkit_feed_attribution_click" resource="default" engine="innodb" comment="Expiring Product Feed Attribution Clicks">
+        <column xsi:type="bigint" name="id" unsigned="true" nullable="false" identity="true" comment="Click ID"/>
+        <column xsi:type="int" name="profile_id" unsigned="true" nullable="false" comment="Feed Profile ID"/>
+        <column xsi:type="smallint" name="store_id" unsigned="true" nullable="false" comment="Store View ID"/>
+        <column xsi:type="int" name="product_id" unsigned="true" nullable="false" comment="Product ID"/>
+        <column xsi:type="varchar" name="visitor_hash" length="64" nullable="false" comment="Expiring Browser Token Digest"/>
+        <column xsi:type="int" name="bucket" unsigned="true" nullable="false" comment="UTC Half-Hour Bucket"/>
+        <column xsi:type="datetime" name="clicked_at" nullable="false" comment="Click UTC"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="id"/></constraint>
+        <constraint xsi:type="foreign" referenceId="FK_D4087C1EE7A2346955D980C0E1FD4D97" table="kramkit_feed_attribution_click" column="profile_id" referenceTable="kramkit_feed_profile" referenceColumn="id" onDelete="CASCADE"/>
+        <constraint xsi:type="unique" referenceId="UNQ_641977CB06378BC019F157FD38165934">
+            <column name="visitor_hash"/><column name="store_id"/><column name="profile_id"/><column name="product_id"/><column name="bucket"/>
+        </constraint>
+        <index referenceId="KRAMKIT_FEED_ATTRIBUTION_CLICK_VISITOR_HASH_STORE_ID_CLICKED_AT" indexType="btree">
+            <column name="visitor_hash"/><column name="store_id"/><column name="clicked_at"/>
+        </index>
+        <index referenceId="KRAMKIT_FEED_ATTRIBUTION_CLICK_CLICKED_AT" indexType="btree"><column name="clicked_at"/></index>
+    </table>
+    <table name="kramkit_feed_attribution_day" resource="default" engine="innodb" comment="Daily Aggregate Product Feed Clicks">
+        <column xsi:type="int" name="profile_id" unsigned="true" nullable="false" comment="Feed Profile ID"/>
+        <column xsi:type="smallint" name="store_id" unsigned="true" nullable="false" comment="Store View ID"/>
+        <column xsi:type="date" name="click_day" nullable="false" comment="Click Day UTC"/>
+        <column xsi:type="bigint" name="clicks" unsigned="true" nullable="false" default="0" comment="Deduplicated Clicks"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="profile_id"/><column name="store_id"/><column name="click_day"/></constraint>
+        <constraint xsi:type="foreign" referenceId="KRAMKIT_FEED_ATTRIBUTION_DAY_PROFILE_ID_KRAMKIT_FEED_PROFILE_ID" table="kramkit_feed_attribution_day" column="profile_id" referenceTable="kramkit_feed_profile" referenceColumn="id" onDelete="CASCADE"/>
+    </table>
+    <table name="sales_order" resource="sales">
+        <column xsi:type="int" name="kramkit_feed_profile_id" unsigned="true" nullable="true" comment="Product Feed Attribution Profile ID"/>
+        <column xsi:type="int" name="kramkit_feed_product_id" unsigned="true" nullable="true" comment="Product Feed Attribution Product ID"/>
+        <column xsi:type="datetime" name="kramkit_feed_click_at" nullable="true" comment="Product Feed Attribution Click UTC"/>
+        <index referenceId="IDX_210210CC29C1EB95C3836489ECEC0DD6" indexType="btree">
+            <column name="kramkit_feed_profile_id"/><column name="store_id"/><column name="kramkit_feed_click_at"/>
+        </index>
+    </table>
+    <table name="kramkit_feed_listing" resource="default" engine="innodb" comment="Marketplace Listing Creation and Review">
+        <column xsi:type="varchar" name="fingerprint" length="64" nullable="false" comment="Seller Destination"/>
+        <column xsi:type="varchar" name="sku_hash" length="64" nullable="false" comment="Exact SKU Digest"/>
+        <column xsi:type="varchar" name="sku" length="255" nullable="false" comment="Seller SKU"/>
+        <column xsi:type="int" name="profile_id" unsigned="true" nullable="false" comment="Listing Profile ID"/>
+        <column xsi:type="int" name="run_id" unsigned="true" nullable="false" comment="Approved Run ID"/>
+        <column xsi:type="varchar" name="plan_hash" length="64" nullable="false" comment="Listing Command Digest"/>
+        <column xsi:type="mediumtext" name="payload" nullable="false" comment="Approved Listing Command"/>
+        <column xsi:type="mediumtext" name="receipt" nullable="false" comment="Provider Operation References"/>
+        <column xsi:type="mediumtext" name="history" nullable="false" comment="Recent State Changes"/>
+        <column xsi:type="varchar" name="state" length="24" nullable="false" comment="Processing State"/>
+        <column xsi:type="varchar" name="code" length="96" nullable="false" comment="Safe Result Code"/>
+        <column xsi:type="int" name="sequence" unsigned="true" nullable="false" comment="State Version"/>
+        <column xsi:type="smallint" name="polls" unsigned="true" nullable="false" comment="Automatic Observations"/>
+        <column xsi:type="datetime" name="next_check" nullable="true" comment="Next Readback UTC"/>
+        <column xsi:type="datetime" name="updated_at" nullable="false" comment="Last State Change UTC"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="fingerprint"/><column name="sku_hash"/></constraint>
+        <constraint xsi:type="foreign" referenceId="KRAMKIT_FEED_LISTING_PROFILE_ID_KRAMKIT_FEED_PROFILE_ID" table="kramkit_feed_listing" column="profile_id" referenceTable="kramkit_feed_profile" referenceColumn="id" onDelete="CASCADE"/>
+        <index referenceId="KRAMKIT_FEED_LISTING_PROFILE_ID_NEXT_CHECK" indexType="btree">
+            <column name="profile_id"/><column name="next_check"/>
+        </index>
+    </table>
+    <table name="kramkit_feed_optimization" resource="default" engine="innodb" comment="Feed Content Review Jobs">
+        <column xsi:type="bigint" name="id" unsigned="true" nullable="false" identity="true" comment="Job ID"/>
+        <column xsi:type="int" name="profile_id" unsigned="true" nullable="false" comment="Profile ID"/>
+        <column xsi:type="int" name="revision" unsigned="true" nullable="false" comment="Reviewed Profile Revision"/>
+        <column xsi:type="int" name="run_id" unsigned="true" nullable="false" comment="Published Run ID"/>
+        <column xsi:type="varchar" name="mode" length="20" nullable="false" comment="Source"/>
+        <column xsi:type="varchar" name="state" length="20" nullable="false" comment="State"/>
+        <column xsi:type="bigint" name="cursor" unsigned="true" nullable="false" default="0" comment="Snapshot Cursor"/>
+        <column xsi:type="int" name="scanned" unsigned="true" nullable="false" default="0" comment="Scanned Offers"/>
+        <column xsi:type="mediumtext" name="checkpoint" nullable="false" comment="Snapshot Integrity and Progress"/>
+        <column xsi:type="varchar" name="issue" length="32" nullable="true" comment="Last Issue Code"/>
+        <column xsi:type="datetime" name="updated_at" nullable="false" comment="Last Change UTC"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="id"/></constraint>
+        <constraint xsi:type="foreign" referenceId="KRAMKIT_FEED_OPTIMIZATION_PROFILE_ID_KRAMKIT_FEED_PROFILE_ID" table="kramkit_feed_optimization" column="profile_id" referenceTable="kramkit_feed_profile" referenceColumn="id" onDelete="CASCADE"/>
+        <constraint xsi:type="unique" referenceId="KRAMKIT_FEED_OPTIMIZATION_PROFILE_ID_REVISION_RUN_ID_MODE">
+            <column name="profile_id"/><column name="revision"/><column name="run_id"/><column name="mode"/>
+        </constraint>
+        <index referenceId="KRAMKIT_FEED_OPTIMIZATION_PROFILE_ID_ID" indexType="btree">
+            <column name="profile_id"/><column name="id"/>
+        </index>
+        <index referenceId="KRAMKIT_FEED_OPTIMIZATION_STATE_UPDATED_AT_ID" indexType="btree">
+            <column name="state"/><column name="updated_at"/><column name="id"/>
+        </index>
+    </table>
+    <table name="kramkit_feed_optimization_item" resource="default" engine="innodb" comment="Feed Copy Suggestions">
+        <column xsi:type="bigint" name="id" unsigned="true" nullable="false" identity="true" comment="Item ID"/>
+        <column xsi:type="bigint" name="job_id" unsigned="true" nullable="false" comment="Job ID"/>
+        <column xsi:type="varchar" name="sku_hash" length="64" nullable="false" comment="Exact SKU Digest"/>
+        <column xsi:type="varchar" name="sku" length="255" nullable="false" comment="Product SKU"/>
+        <column xsi:type="text" name="old_title" nullable="false" comment="Original Title"/>
+        <column xsi:type="text" name="old_description" nullable="false" comment="Original Description"/>
+        <column xsi:type="text" name="title" nullable="false" comment="Suggested Title"/>
+        <column xsi:type="text" name="description" nullable="false" comment="Suggested Description"/>
+        <column xsi:type="varchar" name="state" length="20" nullable="false" comment="Review State"/>
+        <column xsi:type="datetime" name="updated_at" nullable="false" comment="Last Change UTC"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="id"/></constraint>
+        <constraint xsi:type="foreign" referenceId="FK_4DE08C1835BA7AF1222D22278EC15B06" table="kramkit_feed_optimization_item" column="job_id" referenceTable="kramkit_feed_optimization" referenceColumn="id" onDelete="CASCADE"/>
+        <constraint xsi:type="unique" referenceId="KRAMKIT_FEED_OPTIMIZATION_ITEM_JOB_ID_SKU_HASH">
+            <column name="job_id"/><column name="sku_hash"/>
+        </constraint>
+        <index referenceId="KRAMKIT_FEED_OPTIMIZATION_ITEM_JOB_ID_ID" indexType="btree">
+            <column name="job_id"/><column name="id"/>
+        </index>
+        <index referenceId="KRAMKIT_FEED_OPTIMIZATION_ITEM_JOB_ID_STATE_ID" indexType="btree">
+            <column name="job_id"/><column name="state"/><column name="id"/>
+        </index>
+    </table>
+</schema>

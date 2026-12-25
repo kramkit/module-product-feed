@@ -1,0 +1,210 @@
+{
+    "kramkit_feed_profile": {
+        "column": {
+            "id": true,
+            "revision": true,
+            "definition": true,
+            "queued": true,
+            "next_run": true,
+            "published_id": true,
+            "access_hash": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    },
+    "kramkit_feed_run": {
+        "column": {
+            "id": true,
+            "profile_id": true,
+            "revision": true,
+            "mode": true,
+            "status": true,
+            "started_at": true,
+            "finished_at": true,
+            "summary": true
+        },
+        "index": {
+            "KRAMKIT_FEED_RUN_PROFILE_ID_ID": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "KRAMKIT_FEED_RUN_PROFILE_ID_KRAMKIT_FEED_PROFILE_ID": true
+        }
+    },
+    "kramkit_feed_revision": {
+        "column": {
+            "profile_id": true,
+            "revision": true,
+            "definition": true,
+            "created_at": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "KRAMKIT_FEED_REVISION_PROFILE_ID_KRAMKIT_FEED_PROFILE_ID": true
+        }
+    },
+    "kramkit_feed_remote": {
+        "column": {
+            "id": true,
+            "profile_id": true,
+            "name": true,
+            "fingerprint": true,
+            "staged_run_id": true,
+            "uploaded_run_id": true,
+            "state": true,
+            "error_code": true,
+            "attempts": true,
+            "retry_at": true,
+            "updated_at": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "KRAMKIT_FEED_REMOTE_PROFILE_ID_KRAMKIT_FEED_PROFILE_ID": true,
+            "KRAMKIT_FEED_REMOTE_PROFILE_ID_NAME_FINGERPRINT": true
+        }
+    },
+    "kramkit_feed_remote_item": {
+        "column": {
+            "remote_id": true,
+            "sku_hash": true,
+            "sku": true,
+            "run_id": true,
+            "desired_hash": true,
+            "payload": true,
+            "applied_hash": true,
+            "submitted_hash": true,
+            "handle": true,
+            "state": true,
+            "error_code": true,
+            "attempts": true,
+            "retry_at": true,
+            "applied_at": true,
+            "observed_at": true,
+            "observation": true
+        },
+        "index": {
+            "KRAMKIT_FEED_REMOTE_ITEM_REMOTE_ID_RUN_ID_STATE_RETRY_AT": true,
+            "KRAMKIT_FEED_REMOTE_ITEM_REMOTE_ID_HANDLE": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "KRAMKIT_FEED_REMOTE_ITEM_REMOTE_ID_KRAMKIT_FEED_REMOTE_ID": true
+        }
+    },
+    "kramkit_feed_attribution_click": {
+        "column": {
+            "id": true,
+            "profile_id": true,
+            "store_id": true,
+            "product_id": true,
+            "visitor_hash": true,
+            "bucket": true,
+            "clicked_at": true
+        },
+        "index": {
+            "KRAMKIT_FEED_ATTRIBUTION_CLICK_VISITOR_HASH_STORE_ID_CLICKED_AT": true,
+            "KRAMKIT_FEED_ATTRIBUTION_CLICK_CLICKED_AT": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "FK_D4087C1EE7A2346955D980C0E1FD4D97": true,
+            "UNQ_641977CB06378BC019F157FD38165934": true
+        }
+    },
+    "kramkit_feed_attribution_day": {
+        "column": {
+            "profile_id": true,
+            "store_id": true,
+            "click_day": true,
+            "clicks": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "KRAMKIT_FEED_ATTRIBUTION_DAY_PROFILE_ID_KRAMKIT_FEED_PROFILE_ID": true
+        }
+    },
+    "sales_order": {
+        "column": {
+            "kramkit_feed_profile_id": true,
+            "kramkit_feed_product_id": true,
+            "kramkit_feed_click_at": true
+        },
+        "index": {
+            "IDX_210210CC29C1EB95C3836489ECEC0DD6": true
+        }
+    },
+    "kramkit_feed_listing": {
+        "column": {
+            "fingerprint": true,
+            "sku_hash": true,
+            "sku": true,
+            "profile_id": true,
+            "run_id": true,
+            "plan_hash": true,
+            "payload": true,
+            "receipt": true,
+            "history": true,
+            "state": true,
+            "code": true,
+            "sequence": true,
+            "polls": true,
+            "next_check": true,
+            "updated_at": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "KRAMKIT_FEED_LISTING_PROFILE_ID_KRAMKIT_FEED_PROFILE_ID": true
+        },
+        "index": {
+            "KRAMKIT_FEED_LISTING_PROFILE_ID_NEXT_CHECK": true
+        }
+    },
+    "kramkit_feed_optimization": {
+        "column": {
+            "id": true,
+            "profile_id": true,
+            "revision": true,
+            "run_id": true,
+            "mode": true,
+            "state": true,
+            "cursor": true,
+            "scanned": true,
+            "checkpoint": true,
+            "issue": true,
+            "updated_at": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "KRAMKIT_FEED_OPTIMIZATION_PROFILE_ID_KRAMKIT_FEED_PROFILE_ID": true,
+            "KRAMKIT_FEED_OPTIMIZATION_PROFILE_ID_REVISION_RUN_ID_MODE": true
+        },
+        "index": {
+            "KRAMKIT_FEED_OPTIMIZATION_PROFILE_ID_ID": true,
+            "KRAMKIT_FEED_OPTIMIZATION_STATE_UPDATED_AT_ID": true
+        }
+    },
+    "kramkit_feed_optimization_item": {
+        "column": {
+            "id": true,
+            "job_id": true,
+            "sku_hash": true,
+            "sku": true,
+            "old_title": true,
+            "old_description": true,
+            "title": true,
+            "description": true,
+            "state": true,
+            "updated_at": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "FK_4DE08C1835BA7AF1222D22278EC15B06": true,
+            "KRAMKIT_FEED_OPTIMIZATION_ITEM_JOB_ID_SKU_HASH": true
+        },
+        "index": {
+            "KRAMKIT_FEED_OPTIMIZATION_ITEM_JOB_ID_ID": true,
+            "KRAMKIT_FEED_OPTIMIZATION_ITEM_JOB_ID_STATE_ID": true
+        }
+    }
+}

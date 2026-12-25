@@ -1,0 +1,43 @@
+<?php
+/** @var \Closure $e */
+$diagnostics = $data['diagnostics'];
+$localStatuses = [
+    'not_configured' => __('Not configured'),
+    'configured' => __('Configured locally'),
+    'needs_attention' => __('Check setup'),
+];
+?>
+<details class="kkfeed-section kkfeed-diagnostics">
+    <summary><?= $e(__('Integration readiness')) ?></summary>
+    <p class="kkfeed-hint"><?= $e(__('Local checks only. No provider calls. The web server and cron can have different credentials.')) ?></p>
+    <?php if ($diagnostics['status'] === 'error'): ?>
+        <p><?= $e(__('Could not read the integration settings. Check the deployment configuration.')) ?></p>
+    <?php else: ?>
+        <?php $delivery = $diagnostics['remote']; ?>
+        <h3><?= $e(__('Catalog delivery')) ?></h3>
+        <?php if (!$delivery['connections']): ?>
+            <p><?= $e($localStatuses[$delivery['status']]) ?></p>
+            <p><?= $e($delivery['next_step'] ?? '') ?></p>
+        <?php else: ?>
+            <?php foreach ($delivery['connections'] as $entry): ?>
+                <p><strong><?= $e(__('%1 · Profile #%2', strtoupper($entry['type']), $entry['profile_id'])) ?></strong></p>
+                <p><?= $e($localStatuses[$entry['status']]) ?></p>
+                <?php if (!empty($entry['next_step'])): ?>
+                    <p><?= $e($entry['next_step']) ?></p>
+                <?php endif; ?>
+            <?php endforeach; ?>
+        <?php endif; ?>
+        <?php $ranking = $diagnostics['title_ranking']; ?>
+        <h3><?= $e(__('External title ranking')) ?></h3>
+        <p><?= $e($localStatuses[$ranking['status']]) ?></p>
+        <?php if ($ranking['status'] === 'not_configured'): ?>
+            <p><?= $e(__('Local suggestions work without credentials. Enable a merchant service or OpenAI to rank titles.')) ?></p>
+        <?php elseif (!empty($ranking['next_step'])): ?>
+            <p><?= $e($ranking['next_step']) ?></p>
+        <?php else: ?>
+            <p><?= $e($ranking['provider'] === 'openai' ? __('OpenAI') : __('Merchant service')) ?></p>
+        <?php endif; ?>
+    <?php endif; ?>
+    <h3><?= $e(__('Verify in the cron environment')) ?></h3>
+    <code>bin/magento kramkit:feed:doctor</code>
+</details>

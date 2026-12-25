@@ -1,0 +1,13 @@
+{
+    "name": "ChatGPT discovery review",
+    "store_id": 1,
+    "channel": "chatgpt",
+    "format": "jsonl",
+    "review_required": 1,
+    "gallery_limit": 3,
+    "quality_limits": "brand=100",
+    "mapping": {
+        "seller_name": "",
+        "target_countries": "=US"
+    }
+}

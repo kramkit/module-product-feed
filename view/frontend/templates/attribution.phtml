@@ -1,0 +1,8 @@
+<?php
+/** @var \Magento\Framework\View\Element\Template $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$options = $block->getData('view_model')->options();
+?>
+<?php if ($options !== null): ?>
+    <div hidden data-mage-init="<?= $escaper->escapeHtmlAttr($options) ?>"></div>
+<?php endif; ?>

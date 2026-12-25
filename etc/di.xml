@@ -1,0 +1,152 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <preference for="KramKit\ProductFeed\Api\FeedManagementInterface" type="KramKit\ProductFeed\Model\Api\FeedManagement"/>
+    <type name="KramKit\ProductFeed\Model\Catalog\Offer">
+        <arguments>
+            <argument name="rendition" xsi:type="object">KramKit\ProductFeed\Model\Catalog\Rendition</argument>
+        </arguments>
+    </type>
+    <type name="KramKit\ProductFeed\Model\Remote\Connection">
+        <arguments>
+            <argument name="marketplaces" xsi:type="object">KramKit\ProductFeed\Model\Marketplace\Registry</argument>
+        </arguments>
+    </type>
+    <type name="KramKit\ProductFeed\Model\Remote\Service">
+        <arguments>
+            <argument name="pilot" xsi:type="object">KramKit\ProductFeed\Model\Diagnostics\Pilot</argument>
+            <argument name="email" xsi:type="object">KramKit\ProductFeed\Model\Notification\Email</argument>
+            <argument name="market" xsi:type="object">KramKit\ProductFeed\Model\Marketplace\Sync</argument>
+        </arguments>
+    </type>
+    <type name="Magento\Framework\Console\CommandList">
+        <arguments>
+            <argument name="commands" xsi:type="array">
+                <item name="kramkit_product_feed" xsi:type="object">KramKit\ProductFeed\Console\Feed</item>
+                <item name="kramkit_product_feed_inspect" xsi:type="object">KramKit\ProductFeed\Console\Inspect</item>
+                <item name="kramkit_product_feed_classify" xsi:type="object">KramKit\ProductFeed\Console\Classify</item>
+                <item name="kramkit_product_feed_doctor" xsi:type="object">KramKit\ProductFeed\Console\Doctor</item>
+                <item name="kramkit_product_feed_campaign" xsi:type="object">KramKit\ProductFeed\Console\Campaign</item>
+                <item name="kramkit_product_feed_enrich" xsi:type="object">KramKit\ProductFeed\Console\Enrich</item>
+                <item name="kramkit_product_feed_refresh" xsi:type="object">KramKit\ProductFeed\Console\Refresh</item>
+                <item name="kramkit_product_feed_pilot" xsi:type="object">KramKit\ProductFeed\Console\Pilot</item>
+                <item name="kramkit_product_feed_attribution" xsi:type="object">KramKit\ProductFeed\Console\Attribution</item>
+                <item name="kramkit_product_feed_parquet" xsi:type="object">KramKit\ProductFeed\Console\Parquet</item>
+                <item name="kramkit_product_feed_copy" xsi:type="object">KramKit\ProductFeed\Console\CopyDraft</item>
+                <item name="kramkit_product_feed_listing" xsi:type="object">KramKit\ProductFeed\Console\Listing</item>
+                <item name="kramkit_product_feed_promotions" xsi:type="object">KramKit\ProductFeed\Console\Promotions</item>
+                <item name="kramkit_product_feed_inventory" xsi:type="object">KramKit\ProductFeed\Console\Inventory</item>
+                <item name="kramkit_product_feed_optimize" xsi:type="object">KramKit\ProductFeed\Console\Optimize</item>
+                <item name="kramkit_product_feed_insights" xsi:type="object">KramKit\ProductFeed\Console\Insights</item>
+                <item name="kramkit_product_feed_remote" xsi:type="object">KramKit\ProductFeed\Console\Remote</item>
+            </argument>
+        </arguments>
+    </type>
+    <type name="KramKit\ProductFeed\Console\Inventory">
+        <arguments>
+            <argument name="inventory" xsi:type="object">KramKit\ProductFeed\Model\GoogleInventory\Inventory\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="KramKit\ProductFeed\Console\Promotions">
+        <arguments>
+            <argument name="workflow" xsi:type="object">KramKit\ProductFeed\Model\Promotions\Workflow\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="KramKit\ProductFeed\Console\Optimize">
+        <arguments>
+            <argument name="workflow" xsi:type="object">KramKit\ProductFeed\Model\Optimization\Workflow\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="KramKit\ProductFeed\Console\Insights">
+        <arguments>
+            <argument name="report" xsi:type="object">KramKit\ProductFeed\Model\Insights\Report\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="KramKit\ProductFeed\Console\Classify">
+        <arguments>
+            <argument name="workflow" xsi:type="object">KramKit\ProductFeed\Model\Classification\Workflow\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="KramKit\ProductFeed\Console\Inspect">
+        <arguments>
+            <argument name="inspection" xsi:type="object">KramKit\ProductFeed\Model\Storefront\Inspection\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="KramKit\ProductFeed\Console\Parquet">
+        <arguments>
+            <argument name="export" xsi:type="object">KramKit\ProductFeed\Model\Export\Parquet\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="KramKit\ProductFeed\Console\CopyDraft">
+        <arguments>
+            <argument name="draft" xsi:type="object">KramKit\ProductFeed\Model\Enrichment\CopyDraft\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="KramKit\ProductFeed\Console\Listing">
+        <arguments>
+            <argument name="workflow" xsi:type="object">KramKit\ProductFeed\Model\Listing\Workflow\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="KramKit\ProductFeed\Console\Remote">
+        <arguments>
+            <argument name="service" xsi:type="object">KramKit\ProductFeed\Model\Remote\Service\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="KramKit\ProductFeed\Console\Feed">
+        <arguments>
+            <argument name="priorities" xsi:type="object">KramKit\ProductFeed\Model\Priorities\Proxy</argument>
+            <argument name="monitor" xsi:type="object">KramKit\ProductFeed\Model\Monitor\Proxy</argument>
+            <argument name="profiles" xsi:type="object">KramKit\ProductFeed\Model\Profiles\Proxy</argument>
+            <argument name="runner" xsi:type="object">KramKit\ProductFeed\Model\Runner\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="KramKit\ProductImport\Model\Runner">
+        <plugin name="kramkit_feed_after_import" type="KramKit\ProductFeed\Model\ImportAudit"/>
+    </type>
+    <type name="KramKit\StoreHealth\Model\Collector">
+        <arguments>
+            <argument name="probes" xsi:type="array">
+                <item name="product_feed" xsi:type="object">KramKit\ProductFeed\Model\Monitor</item>
+            </argument>
+        </arguments>
+    </type>
+    <type name="KramKit\Webhooks\Model\Event\Catalog">
+        <arguments>
+            <argument name="customTopics" xsi:type="array">
+                <item name="product_feed.completed" xsi:type="array">
+                    <item name="label" xsi:type="string">Product feed run completed</item>
+                    <item name="sample" xsi:type="array">
+                        <item name="profile_id" xsi:type="number">1</item>
+                        <item name="run_id" xsi:type="number">2</item>
+                        <item name="status" xsi:type="string">published</item>
+                        <item name="eligible" xsi:type="number">200</item>
+                        <item name="errors" xsi:type="number">0</item>
+                        <item name="removed" xsi:type="number">3</item>
+                    </item>
+                </item>
+            </argument>
+        </arguments>
+    </type>
+    <type name="KramKit\AiAssistant\Model\Knowledge">
+        <plugin name="kramkit_product_feed_guidance" type="KramKit\ProductFeed\Model\Guidance"/>
+    </type>
+    <type name="KramKit\ProductFeed\Console\Campaign">
+        <arguments>
+            <argument name="report" xsi:type="object">KramKit\ProductFeed\Model\Campaign\Report\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="KramKit\ProductFeed\Console\Enrich">
+        <arguments>
+            <argument name="profiles" xsi:type="object">KramKit\ProductFeed\Model\Profiles\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="KramKit\ProductFeed\Console\Refresh">
+        <arguments>
+            <argument name="runner" xsi:type="object">KramKit\ProductFeed\Model\Runner\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="KramKit\ProductFeed\Console\Doctor">
+        <arguments>
+            <argument name="doctor" xsi:type="object">KramKit\ProductFeed\Model\Diagnostics\Doctor\Proxy</argument>
+        </arguments>
+    </type>
+</config>

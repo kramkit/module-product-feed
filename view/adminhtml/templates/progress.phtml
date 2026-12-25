@@ -1,0 +1,22 @@
+<?php
+/** @var \KramKit\ProductFeed\Block\Adminhtml\Dashboard $block */
+$progress = $data['progress'];
+?>
+<section class="kkfeed-card" data-mage-init='{"KramKit_ProductFeed/js/progress":{}}'
+         data-run="<?= $a($progress['run_id']) ?>" data-url="<?= $url('kramkitfeed/profile/progress', ['id' => $id]) ?>">
+    <h2><?= $e(__('Feed run %1', $progress['run_id'])) ?></h2>
+    <p data-progress-state role="status"><?= $e($progress['phase']) ?> · <?= $e($progress['processed']) ?></p>
+    <progress aria-label="<?= $a(__('Products processed in current phase')) ?>" max="<?= $a(max(1, $progress['total'])) ?>"
+              <?php if ($progress['total']): ?>value="<?= $a($progress['processed']) ?>"<?php endif; ?>></progress>
+    <?php if ($canRun && $canManage && !$progress['stop_requested']): ?>
+        <form method="post" action="<?= $url('kramkitfeed/profile/task') ?>">
+            <input type="hidden" name="form_key" value="<?= $a($block->getFormKey()) ?>"/>
+            <input type="hidden" name="id" value="<?= $a($id) ?>"/>
+            <input type="hidden" name="action" value="stop"/>
+            <input type="hidden" name="target" value="<?= $a($progress['run_id']) ?>"/>
+            <label><input type="checkbox" name="confirm" value="1" required/>
+                <?= $e(__('Discard this run and keep the current publication.')) ?></label>
+            <button type="submit" class="action-secondary"><?= $e(__('Stop this run')) ?></button>
+        </form>
+    <?php endif; ?>
+</section>

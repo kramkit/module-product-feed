@@ -1,0 +1,191 @@
+.kkbuilder {
+    --kkbuilder-border: #dce1e7;
+    --kkbuilder-tint: #f6f8fb;
+    --kkbuilder-text: #243247;
+    --kkbuilder-muted: #526177;
+    --kkbuilder-accent: #20589c;
+    min-width: 0;
+}
+
+.kkbuilder [hidden] { display: none !important; }
+.kkbuilder :focus-visible { outline: 2px solid var(--kkbuilder-accent); outline-offset: 2px; }
+.kkbuilder summary { cursor: pointer; }
+.kkbuilder-editor { padding: 1.2rem 0 .6rem; }
+.kkbuilder-editor h3,
+.kkbuilder-preview h3 { color: var(--kkbuilder-text); font-size: 1.65rem; margin: 0 0 .8rem; }
+.kkbuilder-muted { color: var(--kkbuilder-muted); font-size: 1.3rem; margin: 0 0 .7rem; }
+.kkbuilder-muted:empty { display: none; }
+.kkbuilder-split { display: grid; gap: 1.2rem; grid-template-columns: minmax(18rem, 28rem) minmax(0, 1fr); }
+.kkbuilder-palette,
+.kkbuilder-mapping,
+.kkbuilder-taxonomy-row,
+.kkbuilder-category-browser,
+.kkbuilder-group,
+.kkbuilder-step,
+.kkbuilder-preview,
+.kkbuilder-sample { background: #fff; border: 1px solid var(--kkbuilder-border); border-radius: .7rem; }
+.kkbuilder-palette { align-self: start; background: var(--kkbuilder-tint); padding: 1.15rem; }
+.kkbuilder-field { display: flex; flex-direction: column; gap: .3rem; min-width: 0; }
+.kkbuilder-palette .kkbuilder-field { margin-bottom: .75rem; }
+.kkbuilder-label { color: var(--kkbuilder-text); font-size: 1.25rem; font-weight: 600; }
+.kkbuilder-field input,
+.kkbuilder-field select {
+    background-color: #fff;
+    border: 1px solid #aeb8c6;
+    border-radius: .35rem;
+    box-sizing: border-box;
+    font-size: 1.35rem;
+    min-height: 3.2rem;
+    min-width: 0;
+    padding: .4rem .65rem;
+    width: 100%;
+}
+.kkbuilder-attributes {
+    display: grid;
+    gap: .35rem;
+    grid-auto-rows: min-content;
+    max-height: 34rem;
+    overflow: auto;
+    padding: .25rem;
+}
+.kkbuilder-attribute {
+    background: #fff;
+    border: 1px solid var(--kkbuilder-border);
+    border-radius: .4rem;
+    color: var(--kkbuilder-text);
+    cursor: grab;
+    display: grid;
+    gap: .15rem;
+    overflow-wrap: anywhere;
+    padding: .55rem .7rem;
+    text-align: start;
+}
+.kkbuilder-attribute code,
+.kkbuilder-mapping-heading code {
+    background: none;
+    color: var(--kkbuilder-muted);
+    font-size: 1.12rem;
+    margin: 0;
+    overflow-wrap: anywhere;
+    padding: 0;
+}
+.kkbuilder-attribute:hover,
+.kkbuilder-button:hover:not(:disabled),
+.kkbuilder-icon:hover:not(:disabled) { border-color: var(--kkbuilder-accent); color: var(--kkbuilder-accent); }
+.kkbuilder-mapping-main { min-width: 0; }
+.kkbuilder-mappings { display: grid; gap: .7rem; }
+.kkbuilder-mapping { display: grid; gap: .5rem; padding: .8rem 1rem; }
+.kkbuilder-mapping-heading { display: flex; flex-wrap: wrap; gap: .3rem 1rem; align-items: baseline; }
+.kkbuilder-mapping-heading strong { color: var(--kkbuilder-text); font-size: 1.4rem; }
+.kkbuilder-drop { background: #eef6ff; border-color: var(--kkbuilder-accent); }
+.kkbuilder-sources { display: flex; flex-wrap: wrap; gap: .4rem; list-style: none; margin: 0; padding: 0; }
+.kkbuilder-chip {
+    align-items: center;
+    background: var(--kkbuilder-tint);
+    border: 1px solid var(--kkbuilder-border);
+    border-radius: .45rem;
+    display: inline-flex;
+    gap: .2rem;
+    margin: 0;
+    max-width: 100%;
+    padding: .2rem;
+}
+.kkbuilder-grip { align-items: center; cursor: grab; display: inline-flex; font-size: 1.25rem; gap: .25rem; padding: 0 .35rem; }
+.kkbuilder-grip span { overflow-wrap: anywhere; }
+.kkbuilder-grip-icon { color: var(--kkbuilder-muted); font-size: 1.6rem; line-height: 1; }
+.kkbuilder-button,
+.kkbuilder-icon {
+    background: #fff;
+    border: 1px solid #aeb8c6;
+    border-radius: .4rem;
+    color: var(--kkbuilder-text);
+    cursor: pointer;
+    font-size: 1.25rem;
+    font-weight: 600;
+    min-height: 3rem;
+    padding: .35rem .75rem;
+}
+.kkbuilder-icon { font-size: 1.4rem; min-height: 2.55rem; padding: .2rem .35rem; }
+.kkbuilder-button:disabled,
+.kkbuilder-icon:disabled { cursor: default; opacity: .55; }
+.kkbuilder-actions { align-items: center; display: flex; flex-wrap: wrap; gap: .4rem; }
+.kkbuilder-toolbar { align-items: end; display: flex; flex-wrap: wrap; gap: .55rem .9rem; margin-bottom: .8rem; }
+.kkbuilder-toolbar .kkbuilder-field { flex: 1 1 14rem; }
+.kkbuilder-toolbar .kkbuilder-check { align-items: center; display: flex; gap: .4rem; min-height: 3rem; }
+.kkbuilder-check input { flex: 0 0 auto; margin: 0; }
+.kkbuilder-fixed { color: var(--kkbuilder-muted); }
+.kkbuilder-fixed summary { font-size: 1.25rem; }
+.kkbuilder-fixed .kkbuilder-field { margin-top: .4rem; max-width: 36rem; }
+.kkbuilder-suggestions { display: grid; gap: .4rem; }
+.kkbuilder-suggestions:not(:empty) { margin-bottom: .65rem; }
+.kkbuilder-suggestion {
+    align-items: center;
+    background: #eef6ff;
+    border: 1px solid #ccdff4;
+    border-radius: .4rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem .7rem;
+    padding: .45rem .65rem;
+}
+.kkbuilder-suggestion small { color: var(--kkbuilder-muted); flex: 1 1 auto; }
+.kkbuilder-taxonomy { display: grid; gap: .65rem; list-style: none; margin: 0; padding: 0; }
+.kkbuilder-taxonomy-row { display: grid; gap: .5rem; margin: 0; padding: .8rem; }
+.kkbuilder-taxonomy-row strong { overflow-wrap: anywhere; }
+.kkbuilder-category-browser { margin: .65rem 0; padding: .65rem .85rem; }
+.kkbuilder-category-browser ul { list-style: none; margin: .35rem 0; padding-inline-start: 1rem; }
+.kkbuilder-category-browser li { margin: .25rem 0; }
+.kkbuilder-category-browser .kkbuilder-actions { display: inline-flex; margin-inline-start: .5rem; }
+.kkbuilder-group,
+.kkbuilder-step {
+    background: var(--kkbuilder-tint);
+    color: var(--kkbuilder-text);
+    margin: 0 0 .7rem;
+    min-width: 0;
+    padding: .85rem;
+}
+.kkbuilder-group legend,
+.kkbuilder-step legend { color: var(--kkbuilder-text); font-size: 1.38rem; font-weight: 700; padding: 0 .4rem; }
+.kkbuilder-group .kkbuilder-group { background: #fff; margin: 0; }
+.kkbuilder-condition,
+.kkbuilder-part { align-items: start; display: grid; gap: .5rem; grid-template-columns: minmax(0, 1fr) auto; }
+.kkbuilder-condition + .kkbuilder-condition { margin-top: .55rem; }
+.kkbuilder-condition > button,
+.kkbuilder-part > button { margin-top: 1.9rem; }
+.kkbuilder-condition-fields { display: grid; gap: .5rem; grid-template-columns: minmax(9rem, 1fr) minmax(9rem, .75fr) minmax(12rem, 1.25fr); }
+.kkbuilder-operand { display: grid; gap: .4rem; min-width: 0; }
+.kkbuilder-formula { display: grid; gap: .55rem; grid-template-columns: minmax(12rem, 1fr) minmax(9rem, .6fr) minmax(12rem, 1fr) minmax(7rem, .5fr); }
+.kkbuilder-step > .kkbuilder-operand,
+.kkbuilder-step > .kkbuilder-field,
+.kkbuilder-step > .kkbuilder-part,
+.kkbuilder-step > .kkbuilder-formula { margin-bottom: .55rem; }
+.kkbuilder-preview { background: var(--kkbuilder-tint); margin-top: 1.15rem; padding: 1.2rem; }
+.kkbuilder-preview-status { margin-bottom: .8rem; }
+.kkbuilder-error,
+.kkbuilder-preview-reason { color: #a22124; }
+.kkbuilder-metrics { display: grid; gap: .65rem; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); margin: 0 0 1rem; }
+.kkbuilder-metrics div { background: #fff; border: 1px solid var(--kkbuilder-border); border-radius: .4rem; padding: .6rem .8rem; }
+.kkbuilder-metrics dt { color: var(--kkbuilder-muted); font-size: 1.2rem; font-weight: 600; }
+.kkbuilder-metrics dd { color: var(--kkbuilder-text); font-size: 1.7rem; font-weight: 700; margin: 0; }
+.kkbuilder-issues { margin: .5rem 0 1rem; }
+.kkbuilder-samples { display: grid; gap: .65rem; }
+.kkbuilder-sample { padding: .75rem .95rem; }
+.kkbuilder-status-tag { color: var(--kkbuilder-muted); font-size: 1.2rem; margin-inline-start: .65rem; }
+.kkbuilder-preview-issues { margin: .55rem 0; padding-inline-start: 1.8rem; }
+.kkbuilder-offer { display: grid; gap: .4rem .9rem; grid-template-columns: minmax(9rem, 14rem) minmax(0, 1fr); margin: .7rem 0 0; }
+.kkbuilder-offer dd { margin: 0; overflow-wrap: anywhere; }
+
+@media (max-width: 1100px) {
+    .kkbuilder-split { grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr); }
+    .kkbuilder-condition-fields,
+    .kkbuilder-formula { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 760px) {
+    .kkbuilder-split,
+    .kkbuilder-condition-fields,
+    .kkbuilder-formula { grid-template-columns: minmax(0, 1fr); }
+    .kkbuilder-attributes { max-height: 17rem; }
+    .kkbuilder-condition { grid-template-columns: minmax(0, 1fr); }
+    .kkbuilder-condition > button { justify-self: start; margin-top: 0; }
+}

@@ -1,0 +1,69 @@
+<?php
+/** @var \KramKit\ProductFeed\Block\Adminhtml\Dashboard $block */
+/** @var \Closure $e */
+/** @var \Closure $a */
+/** @var \Closure $url */
+$scopes = [
+    'channel' => __('Direct channel layouts'),
+    'collection' => __('Specialized assortments'),
+    'supplemental' => __('Supplemental sources'),
+    'api' => __('Marketplace APIs'),
+    'starter' => __('Partner handoffs'),
+    'custom' => __('Custom exports'),
+];
+?>
+<details class="kkfeed-section kkfeed-library" hidden data-library
+         data-url="<?= $url('kramkitfeed/profile/preview') ?>">
+    <summary><?= $e(__('Explore %1 feed templates', count($presets))) ?></summary>
+    <p class="kkfeed-hint"><?= $e(__('Start with one primary file per direct destination. Select All types to include specialized templates, supplemental files and partner handoffs. Clear grouping to see every file.')) ?></p>
+    <p class="kkfeed-hint"><?= $e(__('Search by destination, assortment or field. Compare up to 12 mapped offers from the first 50 products, or enter one SKU. Results cover the default file columns. Run a full audit before publishing.')) ?></p>
+    <div class="kkfeed-grid">
+        <div class="kkfeed-field">
+            <label for="kkfeed-search"><?= $e(__('Search templates')) ?></label>
+            <input type="search" id="kkfeed-search" data-filter="search" placeholder="<?= $a(__('Footwear, ISBN, Meta…')) ?>"/>
+        </div>
+        <div class="kkfeed-field">
+            <label for="kkfeed-scope"><?= $e(__('Template type')) ?></label>
+            <select id="kkfeed-scope" data-filter="scope">
+                <option value=""><?= $e(__('All types')) ?></option>
+                <?php foreach ($scopes as $scope => $label): ?>
+                    <option value="<?= $a($scope) ?>" <?= $scope === 'channel' ? 'selected' : '' ?>><?= $e($label) ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <div class="kkfeed-field">
+            <label for="kkfeed-service"><?= $e(__('Destination category')) ?></label>
+            <select id="kkfeed-service" data-filter="kind">
+                <option value=""><?= $e(__('All categories')) ?></option>
+                <option value="commerce"><?= $e(__('Shopping, advertising, affiliates and social commerce')) ?></option>
+                <?php foreach ($destinationKinds as $key => $label): ?>
+                    <option value="<?= $a($key) ?>"><?= $e($label) ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <div class="kkfeed-field">
+            <label for="kkfeed-kind"><?= $e(__('File format')) ?></label>
+            <select id="kkfeed-kind" data-filter="format">
+                <option value=""><?= $e(__('All formats')) ?></option>
+                <?php foreach (\KramKit\ProductFeed\Model\Channel\Presets::formats() as $key => $label): ?>
+                    <option value="<?= $a($key) ?>"><?= $e($label) ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <div class="kkfeed-field">
+            <label for="kkfeed-compare-sku"><?= $e(__('One SKU (optional)')) ?></label>
+            <input id="kkfeed-compare-sku" data-compare-sku maxlength="64"/>
+        </div>
+    </div>
+    <div class="kkfeed-actions">
+        <button type="button" class="action-primary" data-compare><?= $e(__('Compare mapped offers')) ?></button>
+        <label><input type="checkbox" data-destinations checked/> <?= $e(__('Show one match per destination')) ?></label>
+        <label><input type="checkbox" data-compatible disabled/> <?= $e(__('All sample rows pass field checks')) ?></label>
+        <button type="button" class="action-secondary" data-export hidden><?= $e(__('Download comparison CSV')) ?></button>
+    </div>
+    <p data-status aria-live="polite"></p>
+    <p class="kkfeed-hint"><?= $e(__('Choosing a template keeps the draft’s custom columns, mappings, rules and safeguards. Saving a changed channel or format retires the active download link. Use Save as copy to preserve an existing profile.')) ?></p>
+    <p data-count aria-live="polite"></p>
+    <div data-cards></div>
+    <button type="button" class="action-secondary" data-more hidden><?= $e(__('Show more templates')) ?></button>
+</details>

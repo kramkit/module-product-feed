@@ -1,0 +1,89 @@
+<?php
+/** @var array $definition */
+/** @var int $id */
+/** @var callable $a */
+/** @var callable $e */
+$campaignFields = [
+    'utm_source' => __('UTM source'),
+    'utm_medium' => __('UTM medium'),
+    'utm_campaign' => __('UTM campaign'),
+    'utm_id' => __('UTM campaign ID'),
+    'utm_term' => __('UTM term'),
+    'utm_content' => __('UTM content'),
+    'campaign_fragment' => __('Landing page fragment, without the #'),
+    'campaign_tag' => __('Custom label campaign tag'),
+];
+$campaignLabels = ['' => __('Off')];
+for ($campaignSlot = 0; $campaignSlot < 5; ++$campaignSlot) {
+    $campaignLabels[$campaignSlot] = __('Custom label %1', $campaignSlot);
+}
+$campaignSelects = [
+    'campaign_overwrite' => [
+        __('Existing campaign values'),
+        ['0' => __('Preserve existing values'), '1' => __('Replace configured values')],
+        '0',
+    ],
+    'campaign_label' => [__('Campaign label slot'), $campaignLabels, ''],
+    'experiment_split' => [
+        __('Assignment unit'),
+        ['group' => __('Item group or standalone SKU'), 'sku' => __('Individual SKU')],
+        'group',
+    ],
+];
+?>
+<details class="kkfeed-section">
+    <summary><?= $e(__('Campaign attribution and title experiments')) ?></summary>
+    <div class="kkfeed-grid">
+        <?php foreach ($campaignFields as $campaignField => $campaignLabel): ?>
+            <div class="kkfeed-field">
+                <label for="kkfeed-<?= $a($campaignField) ?>"><?= $e($campaignLabel) ?></label>
+                <input id="kkfeed-<?= $a($campaignField) ?>" name="definition[<?= $a($campaignField) ?>]"
+                       maxlength="<?= $campaignField === 'campaign_tag' ? '64' : '150' ?>"
+                       value="<?= $a($definition[$campaignField] ?? '') ?>"/>
+            </div>
+        <?php endforeach; ?>
+        <?php foreach ($campaignSelects as $campaignField => [$campaignLabel, $campaignOptions, $campaignDefault]): ?>
+            <?php $campaignCurrent = ($definition[$campaignField] ?? '') === ''
+                ? $campaignDefault : (string)$definition[$campaignField]; ?>
+            <div class="kkfeed-field">
+                <label for="kkfeed-<?= $a($campaignField) ?>"><?= $e($campaignLabel) ?></label>
+                <select id="kkfeed-<?= $a($campaignField) ?>" name="definition[<?= $a($campaignField) ?>]">
+                    <?php foreach ($campaignOptions as $campaignValue => $campaignOption): ?>
+                        <option value="<?= $a($campaignValue) ?>" <?= $campaignCurrent === (string)$campaignValue ? 'selected' : '' ?>>
+                            <?= $e($campaignOption) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+        <?php endforeach; ?>
+        <div class="kkfeed-field">
+            <label for="kkfeed-experiment-key"><?= $e(__('Title experiment key')) ?></label>
+            <input id="kkfeed-experiment-key" name="definition[experiment_key]" maxlength="64"
+                   value="<?= $a($definition['experiment_key'] ?? '') ?>"/>
+        </div>
+        <div class="kkfeed-field">
+            <label for="kkfeed-experiment-percent"><?= $e(__('Variant allocation (%)')) ?></label>
+            <input id="kkfeed-experiment-percent" name="definition[experiment_percent]"
+                   type="number" min="1" max="99" step="1" placeholder="50"
+                   value="<?= $a($definition['experiment_percent'] ?? '') ?>"/>
+        </div>
+        <div class="kkfeed-field">
+            <label for="kkfeed-experiment-title"><?= $e(__('Variant title format')) ?></label>
+            <input id="kkfeed-experiment-title" name="definition[experiment_title]" maxlength="200"
+                   placeholder="{brand} {title} ({color})" value="<?= $a($definition['experiment_title'] ?? '') ?>"/>
+        </div>
+    </div>
+    <p class="kkfeed-hint">
+        <?= $e(__('A title experiment needs a key and a format. Use %1 with at least one of %2. Unavailable product data keeps the original title.',
+            '{title}', '{brand}, {color}, {size}, {material}, {pattern}')) ?>
+    </p>
+    <p class="kkfeed-hint">
+        <?= $e(__('Use %1 in UTM content to tag the assigned cohort. Select a custom label slot and enter a campaign tag to send that label.',
+            '{cohort}')) ?>
+    </p>
+    <?php if ($id > 0): ?>
+        <p class="kkfeed-hint">
+            <?= $e(__('After publishing, compare assigned cohorts with %1.', 'bin/magento kramkit:feed:campaign ' . $id)) ?>
+        </p>
+    <?php endif; ?>
+</details>

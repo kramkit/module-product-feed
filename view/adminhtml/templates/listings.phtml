@@ -1,0 +1,53 @@
+<?php
+/** @var \KramKit\ProductFeed\Block\Adminhtml\Dashboard $block */
+/** @var \Magento\Framework\Escaper $escaper */
+?>
+<details class="kkfeed-section" open>
+    <summary><?= $e(__('Marketplace listings')) ?></summary>
+    <?php if (!$data['sellerAccounts']): ?>
+        <p><?= $e(__('Configure a matching seller connection and listing profile ID in the deployment settings.')) ?></p>
+    <?php endif; ?>
+    <?php foreach ($data['sellerAccounts'] as $name => $account): ?>
+        <section data-mage-init='{"KramKit_ProductFeed/js/listings":{}}'
+                 data-url="<?= $url('kramkitfeed/profile/listing') ?>" data-profile="<?= $a($id) ?>"
+                 data-connection="<?= $a($name) ?>" data-writable="<?= $account['writes'] ? '1' : '0' ?>">
+            <h3><?= $e($name) ?> · <?= $e($account['writes'] ? __('Creation enabled') : __('Read only')) ?></h3>
+            <p class="kkfeed-hint"><?= $e(__('Use the last approved publication. Check the destination before creating a new listing. After each step, refresh the seller status and review the next command.')) ?></p>
+            <label><?= $e(__('Exact seller SKU')) ?> <input data-sku maxlength="255" autocomplete="off"/></label>
+            <div class="kkfeed-actions">
+                <button type="button" class="action-secondary" data-op="plan"><?= $e(__('Review command')) ?></button>
+                <button type="button" class="action-secondary" data-op="check"><?= $e(__('Check seller requirements')) ?></button>
+                <button type="button" class="action-secondary" data-op="observe"><?= $e(__('Refresh seller status')) ?></button>
+                <button type="button" class="action-secondary" data-op="status"><?= $e(__('View history')) ?></button>
+            </div>
+            <p role="status" aria-live="polite" data-message></p>
+            <p data-guidance hidden></p>
+            <dl class="kkfeed-seller-review" data-terms hidden>
+                <div><dt><?= $e(__('Seller')) ?></dt><dd data-account></dd></div>
+                <div><dt><?= $e(__('Selling price')) ?></dt><dd data-price></dd></div>
+                <div><dt><?= $e(__('Units')) ?></dt><dd data-units></dd></div>
+                <div><dt><?= $e(__('Approved run')) ?></dt><dd data-run></dd></div>
+            </dl>
+            <pre data-output hidden></pre>
+            <?php if ($account['writes']): ?>
+                <div data-approval hidden>
+                    <label><input type="checkbox" data-confirm/>
+                        <?= $e(__('I checked the SKU, seller, price, stock and policies. This step may publish the offer and incur marketplace fees.')) ?>
+                    </label>
+                    <button type="button" class="action-primary" data-op="advance" disabled><?= $e(__('Submit one approved step')) ?></button>
+                </div>
+            <?php endif; ?>
+            <?php if ($account['recent']): ?>
+                <h4><?= $e(__('Recent submissions')) ?></h4>
+                <ul>
+                    <?php foreach ($account['recent'] as $entry): ?>
+                        <li>
+                            <button class="action-secondary" type="button" data-select-sku="<?= $a($entry['sku']) ?>"><?= $e($entry['sku']) ?></button>
+                            <?= $e($entry['state']) ?> · <?= $e($entry['code']) ?> · <?= $e($entry['updated_at']) ?> UTC
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            <?php endif; ?>
+        </section>
+    <?php endforeach; ?>
+</details>

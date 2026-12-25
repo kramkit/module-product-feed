@@ -1,0 +1,92 @@
+<?xml version="1.0"?>
+<routes xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Webapi:etc/webapi.xsd">
+    <route url="/V1/kramkit/feed/profiles" method="GET" secure="true">
+        <service class="KramKit\ProductFeed\Api\FeedManagementInterface" method="listProfiles"/>
+        <resources>
+            <resource ref="KramKit_ProductFeed::view"/>
+        </resources>
+    </route>
+    <route url="/V1/kramkit/feed/templates" method="GET" secure="true">
+        <service class="KramKit\ProductFeed\Api\FeedManagementInterface" method="listTemplates"/>
+        <resources>
+            <resource ref="KramKit_ProductFeed::view"/>
+        </resources>
+    </route>
+    <route url="/V1/kramkit/feed/profiles/:id" method="GET" secure="true">
+        <service class="KramKit\ProductFeed\Api\FeedManagementInterface" method="getProfile"/>
+        <resources>
+            <resource ref="KramKit_ProductFeed::view"/>
+            <resource ref="KramKit_ProductFeed::manage"/>
+        </resources>
+    </route>
+    <route url="/V1/kramkit/feed/profiles" method="POST" secure="true">
+        <service class="KramKit\ProductFeed\Api\FeedManagementInterface" method="create"/>
+        <resources>
+            <resource ref="KramKit_ProductFeed::view"/>
+            <resource ref="KramKit_ProductFeed::manage"/>
+        </resources>
+    </route>
+    <route url="/V1/kramkit/feed/profiles/:id" method="PUT" secure="true">
+        <service class="KramKit\ProductFeed\Api\FeedManagementInterface" method="update"/>
+        <resources>
+            <resource ref="KramKit_ProductFeed::view"/>
+            <resource ref="KramKit_ProductFeed::manage"/>
+        </resources>
+    </route>
+    <route url="/V1/kramkit/feed/profiles/:id/duplicate" method="POST" secure="true">
+        <service class="KramKit\ProductFeed\Api\FeedManagementInterface" method="duplicate"/>
+        <resources>
+            <resource ref="KramKit_ProductFeed::view"/>
+            <resource ref="KramKit_ProductFeed::manage"/>
+        </resources>
+    </route>
+    <route url="/V1/kramkit/feed/profiles/:id" method="DELETE" secure="true">
+        <service class="KramKit\ProductFeed\Api\FeedManagementInterface" method="delete"/>
+        <resources>
+            <resource ref="KramKit_ProductFeed::view"/>
+            <resource ref="KramKit_ProductFeed::delete"/>
+        </resources>
+    </route>
+    <route url="/V1/kramkit/feed/profiles/:id/queue" method="POST" secure="true">
+        <service class="KramKit\ProductFeed\Api\FeedManagementInterface" method="enqueue"/>
+        <resources>
+            <resource ref="KramKit_ProductFeed::view"/>
+            <resource ref="KramKit_ProductFeed::run"/>
+        </resources>
+    </route>
+    <route url="/V1/kramkit/feed/profiles/:id/stop" method="POST" secure="true">
+        <service class="KramKit\ProductFeed\Api\FeedManagementInterface" method="stop"/>
+        <resources>
+            <resource ref="KramKit_ProductFeed::view"/>
+            <resource ref="KramKit_ProductFeed::manage"/>
+            <resource ref="KramKit_ProductFeed::run"/>
+        </resources>
+    </route>
+    <route url="/V1/kramkit/feed/profiles/:id/preview" method="POST" secure="true">
+        <service class="KramKit\ProductFeed\Api\FeedManagementInterface" method="preview"/>
+        <resources>
+            <resource ref="KramKit_ProductFeed::view"/>
+            <resource ref="KramKit_ProductFeed::manage"/>
+        </resources>
+    </route>
+    <route url="/V1/kramkit/feed/profiles/:id/verification" method="GET" secure="true">
+        <service class="KramKit\ProductFeed\Api\FeedManagementInterface" method="verify"/>
+        <resources>
+            <resource ref="KramKit_ProductFeed::view"/>
+        </resources>
+    </route>
+    <route url="/V1/kramkit/feed/profiles/:id/status" method="GET" secure="true">
+        <service class="KramKit\ProductFeed\Api\FeedManagementInterface" method="status"/>
+        <resources>
+            <resource ref="KramKit_ProductFeed::view"/>
+        </resources>
+    </route>
+    <route url="/V1/kramkit/feed/profiles/:id/delivery" method="POST" secure="true">
+        <service class="KramKit\ProductFeed\Api\FeedManagementInterface" method="deliver"/>
+        <resources>
+            <resource ref="KramKit_ProductFeed::view"/>
+            <resource ref="KramKit_ProductFeed::manage"/>
+            <resource ref="KramKit_ProductFeed::publish"/>
+        </resources>
+    </route>
+</routes>

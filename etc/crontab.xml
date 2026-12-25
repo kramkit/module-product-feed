@@ -1,0 +1,29 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Cron:etc/crontab.xsd">
+    <group id="default">
+        <job name="kramkit_product_feed" instance="KramKit\ProductFeed\Cron\Generate" method="execute">
+            <schedule>* * * * *</schedule>
+        </job>
+        <job name="kramkit_product_feed_health" instance="KramKit\ProductFeed\Model\Monitor" method="execute">
+            <schedule>*/15 * * * *</schedule>
+        </job>
+        <job name="kramkit_product_feed_remote" instance="KramKit\ProductFeed\Cron\Remote" method="execute">
+            <schedule>* * * * *</schedule>
+        </job>
+        <job name="kramkit_product_feed_refresh" instance="KramKit\ProductFeed\Cron\Refresh" method="execute">
+            <schedule>*/2 * * * *</schedule>
+        </job>
+        <job name="kramkit_product_feed_attribution_prune" instance="KramKit\ProductFeed\Model\Attribution\Ledger" method="prune">
+            <schedule>17 2 * * *</schedule>
+        </job>
+        <job name="kramkit_product_feed_listing_status" instance="KramKit\ProductFeed\Cron\Listings" method="execute">
+            <schedule>* * * * *</schedule>
+        </job>
+        <job name="kramkit_product_feed_optimization" instance="KramKit\ProductFeed\Cron\Optimize" method="execute">
+            <schedule>* * * * *</schedule>
+        </job>
+        <job name="kramkit_product_feed_insights" instance="KramKit\ProductFeed\Cron\Insights" method="execute">
+            <schedule>37 3 * * *</schedule>
+        </job>
+    </group>
+</config>

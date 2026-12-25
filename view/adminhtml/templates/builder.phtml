@@ -1,0 +1,79 @@
+<?php
+/** @var \KramKit\ProductFeed\Block\Adminhtml\Builder $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$data = $block->workspace();
+$definition = $data['profile']['definition'] ?? [];
+$mapping = $definition['mapping'] ?? [];
+$attributes = $data['attributes'] ?? [];
+$e = static fn($value) => $escaper->escapeHtml((string)$value);
+$a = static fn($value) => $escaper->escapeHtmlAttr((string)$value);
+$configuration = json_encode(
+    $block->builderConfiguration($mapping, $attributes),
+    JSON_THROW_ON_ERROR | JSON_INVALID_UTF8_SUBSTITUTE,
+);
+?>
+<div class="kkbuilder" data-mage-init="<?= $a($configuration) ?>">
+    <details class="kkfeed-section kkbuilder-panel">
+        <summary><?= $e(__('Feed field mapping')) ?></summary>
+        <div class="kkbuilder-editor" data-role="mapping-editor" hidden></div>
+        <div data-role="mapping-source">
+            <p class="kkfeed-hint"><?= $e(__('Use | to separate fallback sources. Use parent.attribute for a parent value and =text for a fixed fallback.')) ?></p>
+            <datalist id="kkbuilder-attributes">
+                <?php foreach ($attributes as $code => $label): ?>
+                    <option value="<?= $a($code) ?>" label="<?= $a($label) ?>"></option>
+                <?php endforeach; ?>
+            </datalist>
+            <div class="kkfeed-grid">
+                <?php foreach ($mapping as $field => $expression): ?>
+                    <div class="kkfeed-field">
+                        <label for="kkbuilder-map-<?= $a($field) ?>"><?= $e($block->fieldLabel((string)$field)) ?></label>
+                        <input id="kkbuilder-map-<?= $a($field) ?>" data-mapping="<?= $a($field) ?>"
+                               name="definition[mapping][<?= $a($field) ?>]" list="kkbuilder-attributes"
+                               maxlength="500" value="<?= $a($expression) ?>"/>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        </div>
+    </details>
+    <details class="kkfeed-section kkbuilder-panel" data-role="taxonomy-panel">
+        <summary><?= $e(__('Category taxonomy')) ?></summary>
+        <div class="kkbuilder-editor" data-role="taxonomy-editor" hidden></div>
+        <div class="kkfeed-field" data-role="taxonomy-source">
+            <label for="kkbuilder-taxonomy"><?= $e(__('Category mapping')) ?></label>
+            <textarea id="kkbuilder-taxonomy" name="definition[category_map]" rows="4" maxlength="16000"
+                      aria-describedby="kkbuilder-taxonomy-help"><?= $e($definition['category_map'] ?? '') ?></textarea>
+            <p class="kkfeed-hint" id="kkbuilder-taxonomy-help"><?= $e(__('Enter one category ID and taxonomy value per line, separated by =. The first matching category takes priority.')) ?></p>
+        </div>
+    </details>
+    <details class="kkfeed-section kkbuilder-panel" data-role="filter-panel" hidden>
+        <summary><?= $e(__('Offer filters')) ?></summary>
+        <div class="kkbuilder-editor" data-role="filter-editor"></div>
+    </details>
+    <details class="kkfeed-section kkbuilder-panel" data-role="transform-panel" hidden>
+        <summary><?= $e(__('Feed transformations')) ?></summary>
+        <div class="kkbuilder-editor" data-role="transform-editor"></div>
+    </details>
+    <details class="kkfeed-section kkbuilder-panel" data-role="rules-source"
+        <?= empty($definition['rules']) ? 'hidden' : '' ?>>
+        <summary><?= $e(__('Feed rules JSON')) ?></summary>
+        <div class="kkfeed-field">
+            <label for="kkbuilder-rules"><?= $e(__('Feed rules')) ?></label>
+            <textarea id="kkbuilder-rules" name="definition[rules]" rows="6"
+                      maxlength="<?= $a(\KramKit\ProductFeed\Model\Builder\Rules::MAX_BYTES) ?>"><?= $e($definition['rules'] ?? '') ?></textarea>
+        </div>
+    </details>
+    <details class="kkfeed-section kkbuilder-panel">
+        <summary><?= $e(__('Value replacements')) ?></summary>
+        <div class="kkfeed-field">
+            <label for="kkbuilder-values"><?= $e(__('Exact value replacements')) ?></label>
+            <textarea id="kkbuilder-values" name="definition[value_map]" rows="3" maxlength="16000"
+                      aria-describedby="kkbuilder-values-help"><?= $e($definition['value_map'] ?? '') ?></textarea>
+            <p class="kkfeed-hint" id="kkbuilder-values-help"><?= $e(__('Enter one exact match per line, such as gender:Men=male or color:Midnight=Blue. Replacements apply before filters and transformations.')) ?></p>
+        </div>
+    </details>
+    <section class="kkbuilder-preview" data-role="preview" aria-labelledby="kkbuilder-preview-title" hidden>
+        <h3 id="kkbuilder-preview-title" tabindex="-1"><?= $e(__('Unsaved catalog preview')) ?></h3>
+        <p class="kkbuilder-preview-status" data-role="preview-status" role="status"></p>
+        <div data-role="preview-result"></div>
+    </section>
+</div>
