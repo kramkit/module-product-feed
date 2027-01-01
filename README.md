@@ -1,5 +1,7 @@
 # KramKit Product Feed & Catalog Audit
 
+> [Guide](https://kramkit.com/extensions/product-feed/#guide-2.6.0) · [Screenshots](https://kramkit.com/extensions/product-feed/#extension-screenshots-title) · [Installation](https://kramkit.com/extensions/product-feed/#installation) · [Check compatibility](https://kramkit.com/tools/compatibility/) · [Request a free assessment](https://kramkit.com/assessment/?service=install&module=product-feed)
+
 **Version 2.6.0 · Magento 2 · MIT**
 
 Build a store-view feed, preview one child SKU and check the exact changes before replacing a working publication. Local generation, validation and downloads work without a third-party account.
