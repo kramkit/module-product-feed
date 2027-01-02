@@ -17,6 +17,8 @@ use Symfony\Component\Console\Output\OutputInterface;
 
 class Listing extends Command
 {
+    private const MAX_BATCH_BYTES = 65_536;
+
     public function __construct(private readonly State $app, private readonly Workflow $workflow)
     {
         parent::__construct('kramkit:feed:listing');
@@ -48,10 +50,14 @@ class Listing extends Command
                 $requests = [['sku' => $sku, 'confirm' => $confirm]];
                 if ($file !== null) {
                     if (!is_string($file) || str_contains($file, '://') || !is_file($file) || !is_readable($file)
-                        || filesize($file) > 65536) {
+                        || filesize($file) > self::MAX_BATCH_BYTES) {
                         throw new Failure('invalid_listing_file');
                     }
-                    $requests = json_decode((string)file_get_contents($file, false, null, 0, 65537), true, 4, JSON_THROW_ON_ERROR);
+                    $json = @file_get_contents($file, false, null, 0, self::MAX_BATCH_BYTES + 1);
+                    if ($json === false || strlen($json) > self::MAX_BATCH_BYTES) {
+                        throw new Failure('invalid_listing_file');
+                    }
+                    $requests = json_decode($json, true, 4, JSON_THROW_ON_ERROR);
                     if (!is_array($requests)) {
                         throw new Failure('invalid_listing_file');
                     }

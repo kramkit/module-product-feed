@@ -1,6 +1,12 @@
 # KramKit Product Feed & Catalog Audit
 
-> [Guide](https://kramkit.com/extensions/product-feed/#guide-2.6.0) · [Screenshots](https://kramkit.com/extensions/product-feed/#extension-screenshots-title) · [Installation](https://kramkit.com/extensions/product-feed/#installation) · [Check compatibility](https://kramkit.com/tools/compatibility/) · [Request a free assessment](https://kramkit.com/assessment/?service=install&module=product-feed)
+> [Guide](https://kramkit.com/extensions/product-feed/#guide-2.6.1-rc.1) · [Screenshots](https://kramkit.com/extensions/product-feed/#extension-screenshots-title) · [Installation](https://kramkit.com/extensions/product-feed/#installation) · [Check compatibility](https://kramkit.com/tools/compatibility/) · [Request a free assessment](https://kramkit.com/assessment/?service=install&module=product-feed)
+
+## 2.6.1-rc.1 · Staging release
+
+Feed commands accept local definition files up to 4 MiB and listing request batches up to 64 KiB. Larger inputs stop before JSON decoding.
+
+Test on a staging copy before production use. Use the normal Magento deployment process and clean the affected caches.
 
 **Version 2.6.0 · Magento 2 · MIT**
 
@@ -35,7 +41,7 @@ Use the PHP version supported by the store. The package targets Magento Open Sou
 Back up staging and review pending database changes. Run Composer from the Magento root as the filesystem owner.
 
 ```sh
-composer require kramkit/module-product-feed:2.6.0
+composer require kramkit/module-product-feed:2.6.1-rc.1
 ```
 
 For a manual installation, extract the ZIP directly into `app/code/KramKit/ProductFeed` and check the required packages against the store lock file. Keep only one installed copy.

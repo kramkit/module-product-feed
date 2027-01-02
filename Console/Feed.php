@@ -20,6 +20,8 @@ use Symfony\Component\Console\Output\OutputInterface;
 
 class Feed extends Command
 {
+    private const MAX_DEFINITION_BYTES = 4_194_304;
+
     public function __construct(
         private readonly State $state,
         private readonly Profiles $profiles,
@@ -101,10 +103,15 @@ class Feed extends Command
 
     private function inputFile(?string $path): array
     {
-        if (!$path || !stream_is_local($path) || !is_file($path) || !is_readable($path) || filesize($path) > 4194304) {
+        if (!$path || !stream_is_local($path) || !is_file($path) || !is_readable($path)
+            || filesize($path) > self::MAX_DEFINITION_BYTES) {
             throw new LocalizedException(__('Provide a readable local JSON file of at most 4 MiB.'));
         }
-        $value = json_decode((string)file_get_contents($path), true, 32, JSON_THROW_ON_ERROR);
+        $json = @file_get_contents($path, false, null, 0, self::MAX_DEFINITION_BYTES + 1);
+        if ($json === false || strlen($json) > self::MAX_DEFINITION_BYTES) {
+            throw new LocalizedException(__('Provide a readable local JSON file of at most 4 MiB.'));
+        }
+        $value = json_decode($json, true, 32, JSON_THROW_ON_ERROR);
         if (!is_array($value)) {
             throw new LocalizedException(__('The profile definition must be a JSON object.'));
         }
