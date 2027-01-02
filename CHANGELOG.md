@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.6.1-rc.1
+
+Feed commands accept local definition files up to 4 MiB and listing request batches up to 64 KiB. Larger inputs stop before JSON decoding.
+
+Use the normal Magento deployment process and clean the affected caches. Verify this prerelease in staging.
+
 ## 2.6.0 · 2026-12-25
 
 - Added [authenticated REST operations](docs/Api.md) and [progress and stop controls](docs/Performance.md) for individual exports. Publication checks the cancellation flag under a database lock before switching files.
